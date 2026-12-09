@@ -29,24 +29,22 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Scramble game screen.
- *
- * 10 random words are hidden. All of their letters go into one pool, shown as a keyboard:
- * one key per letter with a badge saying how many of that letter are left.
- * Tap letters to spell a word, then press ENTER:
- *  - a hidden word, or a real word using exactly the same letters as one (an anagram),
- *    fills that word's slot and uses up its letters
- *  - any other real word is a bonus word: it scores, but uses up no letters
- * A key fades out for good once no unsolved word needs that letter.
- *
- * Modes (sent from ScramleMainScreen): "daily", "unlimited", "hardmode", "timed".
+ * Màn hình chơi Scramble.
+ * 10 từ ngẫu nhiên được giấu đi. Tất cả chữ cái của chúng được gom chung, hiện dưới dạng bàn
+ * phím: mỗi chữ một phím, góc phím có số cho biết còn bao nhiêu chữ đó. Bấm các chữ để ghép từ
+ * rồi bấm ENTER:
+ * - nếu là một từ giấu, hoặc một từ thật dùng đúng các chữ của một từ giấu (đảo chữ), thì từ đó
+ *     điền vào ô của từ giấu và dùng hết các chữ của nó
+ * - nếu là một từ thật khác thì là từ thưởng: được cộng điểm nhưng không dùng chữ nào
+ * Một phím mờ đi hẳn khi không còn từ chưa giải nào cần chữ đó.
+ * Các chế độ (nhận từ ScramleMainScreen): "daily", "unlimited", "hardmode", "timed".
  */
 public class ScrambleGamePlay extends AppCompatActivity {
 
     private static final int WORD_COUNT = 10;
     private static final String[] KEY_ROWS = {"QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"};
 
-    // Views
+    // Các view
     private TextView statusText;
     private TextView messageText;
     private LinearLayout targetsContainer;
@@ -55,33 +53,38 @@ public class ScrambleGamePlay extends AppCompatActivity {
     private MaterialButton btnPlayAgain;
     private ChipGroup bonusGroup;
     private TextView[][] targetTiles;
-    private final TextView[] typedTiles = new TextView[10];   // longest word is 10 letters
+    private final TextView[] typedTiles = new TextView[10];   // từ dài nhất có 10 chữ
     private final FrameLayout[] keys = new FrameLayout[26];
     private final TextView[] badges = new TextView[26];
-    private final boolean[] keyGone = new boolean[26];   // true once a key has faded out for good
+    private final boolean[] keyGone = new boolean[26];   // true khi phím đã mờ đi hẳn
 
-    // Game state
+    // Trạng thái ván chơi
     private String mode;
     private int minLength;
     private int maxLength;
-    private long seed;                                  // same seed = same words
+    private long seed;                                  // cùng seed = cùng bộ từ
     private TreeSet<String> dictionary = new TreeSet<>();
-    private List<String> targets = new ArrayList<>();   // the hidden words, shortest first
-    private String[] solved = new String[0];            // solved[i] = word typed for target i, or null
+    private List<String> targets = new ArrayList<>();   // các từ giấu, từ ngắn đứng trước
+    private String[] solved = new String[0];            // solved[i] = từ đã gõ để giải từ giấu i, hoặc null
     private final ArrayList<String> bonus = new ArrayList<>();
     private final StringBuilder typed = new StringBuilder();
-    private final int[] needed = new int[26];           // letters still needed by unsolved targets
+    private final int[] needed = new int[26];           // số chữ còn cần cho các từ giấu chưa giải
     private boolean loading;
     private boolean gameOver;
 
-    // Timed mode
+    // Chế độ Tính giờ
     private CountDownTimer timer;
     private long timeLeftMs;
 
     private final ExecutorService background = Executors.newSingleThreadExecutor();
 
-    // ===================== Setup =====================
+    // ===================== Khởi tạo =====================
 
+    /**
+     * Chạy khi mở màn hình: đọc chế độ chơi, lấy các view, dựng bàn phím, rồi bắt đầu ván:
+     * dựng lại ván cũ nếu màn hình vừa xoay, ván của hôm nay nếu là chế độ Hằng ngày, hoặc
+     * một bộ từ ngẫu nhiên mới.
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -107,7 +110,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
                 new ArrayList<>(), new ArrayList<>(), fullTime()));
 
         if (savedInstanceState != null) {
-            // Screen was rotated: rebuild the same words from the seed
+            // Màn hình vừa xoay: dựng lại đúng bộ từ cũ từ seed
             startGame(savedInstanceState.getLong("seed"),
                     savedInstanceState.getStringArrayList("solved"),
                     savedInstanceState.getStringArrayList("bonus"),
@@ -119,6 +122,10 @@ public class ScrambleGamePlay extends AppCompatActivity {
         }
     }
 
+    /**
+     * Lưu seed, các từ đã giải, các từ thưởng và thời gian còn lại trước khi màn hình bị tạo
+     * lại (ví dụ khi xoay), để dựng lại đúng ván đó.
+     */
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -128,6 +135,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         outState.putLong("timeLeft", timeLeftMs);
     }
 
+    /** Chạy khi đóng màn hình: dừng bộ đếm giờ và luồng nền. */
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -135,9 +143,13 @@ public class ScrambleGamePlay extends AppCompatActivity {
         background.shutdownNow();
     }
 
-    // ===================== Game flow =====================
+    // ===================== Diễn biến ván chơi =====================
 
-    /** Picks the words on a background thread, then shows them and restores any earlier progress. */
+    /**
+     * Bắt đầu một ván với seed cho trước: xóa trạng thái cũ, chọn các từ trên luồng nền (vì
+     * phải đọc từ điển), rồi quay về luồng giao diện để hiện câu đố và khôi phục tiến độ
+     * trước đó (oldSolved, oldBonus).
+     */
     private void startGame(long newSeed, List<String> oldSolved, List<String> oldBonus, long timeMs) {
         stopTimer();
         seed = newSeed;
@@ -150,7 +162,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         targetsContainer.removeAllViews();
         Arrays.fill(needed, 0);
         updateTyped();
-        updateKeys(false);   // nothing needed yet: every key hidden
+        updateKeys(false);   // chưa cần chữ nào: ẩn mọi phím
 
         btnPlayAgain.setVisibility(View.GONE);
         keyboard.setVisibility(View.VISIBLE);
@@ -163,12 +175,17 @@ public class ScrambleGamePlay extends AppCompatActivity {
             TreeSet<String> dict = BoggleBoard.getDictionary(getApplicationContext());
             List<String> words = pickWords(dict, newSeed);
             runOnUiThread(() -> {
-                if (isDestroyed() || newSeed != seed) return;   // screen closed, or a newer puzzle was asked for
+                if (isDestroyed() || newSeed != seed) return;   // màn hình đã đóng, hoặc đã yêu cầu một câu đố mới hơn
                 showPuzzle(dict, words, restoreSolved, restoreBonus);
             });
         });
     }
 
+    /**
+     * Hiện câu đố vừa tạo: khôi phục các từ đã giải và từ thưởng, dựng các hàng ô của từ
+     * giấu, đếm các chữ còn cần và ẩn những phím không cần. Nếu ván Hằng ngày đã giải xong
+     * từ trước thì kết thúc ngay.
+     */
     private void showPuzzle(TreeSet<String> dict, List<String> words,
                             List<String> restoreSolved, List<String> restoreBonus) {
         dictionary = dict;
@@ -184,7 +201,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         countNeededLetters();
         loading = false;
 
-        // All keys start visible, then the ones nobody needs are hidden straight away
+        // Ban đầu hiện mọi phím, rồi ẩn ngay những phím không ai cần
         Arrays.fill(keyGone, false);
         for (FrameLayout key : keys) {
             key.setAlpha(1f);
@@ -193,7 +210,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         updateKeys(false);
 
         if (solvedCount() == targets.size()) {
-            endGame(false);   // the daily puzzle was already finished earlier today
+            endGame(false);   // câu đố Hằng ngày đã giải xong từ trước trong hôm nay
             return;
         }
         Utils.showMessage(messageText, "Tap letters to spell the hidden words", R.color.md_on_surface_variant);
@@ -206,7 +223,10 @@ public class ScrambleGamePlay extends AppCompatActivity {
         updateStatus();
     }
 
-    /** WORD_COUNT different random words, minLength to maxLength letters, sorted shortest first. */
+    /**
+     * Chọn WORD_COUNT từ ngẫu nhiên khác nhau theo seed, dài từ minLength đến maxLength chữ,
+     * sắp xếp từ ngắn đến dài.
+     */
     private List<String> pickWords(TreeSet<String> dict, long seed) {
         List<String> pool = new ArrayList<>();
         for (String word : dict) {
@@ -221,8 +241,9 @@ public class ScrambleGamePlay extends AppCompatActivity {
         return new ArrayList<>(picked);
     }
 
-    // ===================== Typing =====================
+    // ===================== Nhập chữ =====================
 
+    /** Thêm một chữ vào từ đang gõ (nếu chữ đó vẫn còn và từ chưa quá dài). */
     private void typeLetter(char letter) {
         if (loading || gameOver || typed.length() >= maxLength) return;
         if (available(letter - 'A') <= 0) return;
@@ -232,6 +253,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         updateKeys(true);
     }
 
+    /** Xóa chữ cuối của từ đang gõ và trả lại chữ đó cho bàn phím. */
     private void backspace() {
         if (typed.length() == 0) return;
         typed.setLength(typed.length() - 1);
@@ -239,6 +261,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         updateKeys(true);
     }
 
+    /** Xóa toàn bộ từ đang gõ. */
     private void clearTyped() {
         typed.setLength(0);
         updateTyped();
@@ -246,11 +269,13 @@ public class ScrambleGamePlay extends AppCompatActivity {
     }
 
     /**
-     * ENTER pressed. Checks, in this order:
-     *  1. already found (as a hidden word or a bonus word)  -> nothing happens
-     *  2. a hidden word, or a real anagram of one            -> fills its slot, uses up the letters
-     *  3. any other real word                                -> bonus word, letters are kept
-     *  4. otherwise                                          -> not a word
+     * Bấm ENTER: kiểm tra từ đang gõ theo thứ tự sau:
+     * 1. đã tìm rồi (là từ giấu hoặc từ thưởng) -> không có gì xảy ra
+     * 2. là một từ giấu, hoặc một từ thật đảo chữ của nó -> điền vào ô của từ giấu, dùng hết
+     * các chữ
+     * 3. là một từ thật khác -> từ thưởng, giữ nguyên các chữ
+     * 4. còn lại -> không phải là từ
+     * Sau đó lưu tiến độ (chế độ Hằng ngày) và kết thúc ván nếu đã giải hết.
      */
     private void submit() {
         if (loading || gameOver || typed.length() == 0) return;
@@ -258,7 +283,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
 
         if (word.length() < minLength) {
             Utils.showMessage(messageText, "Words need at least " + minLength + " letters", R.color.md_error);
-            return;   // keep the letters so the player can add more
+            return;   // giữ các chữ để người chơi gõ thêm
         }
 
         int slot = findSlot(word);
@@ -278,19 +303,22 @@ public class ScrambleGamePlay extends AppCompatActivity {
 
         typed.setLength(0);
         updateTyped();
-        updateKeys(true);   // letters no word needs any more fade out here
+        updateKeys(true);   // các chữ không còn từ nào cần sẽ mờ đi ở đây
         if (mode.equals("daily")) saveDaily();
         updateStatus();
 
         if (solvedCount() == targets.size()) endGame(false);
     }
 
-    /** The unsolved target this word fills: an exact match first, then any target with the same letters. */
+    /**
+     * Tìm từ giấu chưa giải mà word điền vào được: ưu tiên từ trùng khớp hoàn toàn, sau đó
+     * đến bất kỳ từ nào có cùng các chữ cái. Trả về -1 nếu không có.
+     */
     private int findSlot(String word) {
         for (int i = 0; i < targets.size(); i++) {
             if (solved[i] == null && targets.get(i).equals(word)) return i;
         }
-        if (!dictionary.contains(word)) return -1;   // an anagram must be a real word
+        if (!dictionary.contains(word)) return -1;   // từ đảo chữ phải là một từ thật
         String letters = sortLetters(word);
         for (int i = 0; i < targets.size(); i++) {
             if (solved[i] == null && sortLetters(targets.get(i)).equals(letters)) return i;
@@ -298,6 +326,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         return -1;
     }
 
+    /** Trả về true nếu word đã được dùng để giải một từ giấu. */
     private boolean isSolvedWord(String word) {
         for (String s : solved) {
             if (word.equals(s)) return true;
@@ -305,19 +334,28 @@ public class ScrambleGamePlay extends AppCompatActivity {
         return false;
     }
 
+    /**
+     * Sắp xếp các chữ cái của từ theo thứ tự abc. Hai từ có cùng kết quả là đảo chữ của
+     * nhau.
+     */
     private static String sortLetters(String word) {
         char[] letters = word.toCharArray();
         Arrays.sort(letters);
         return new String(letters);
     }
 
+    /**
+     * Kết thúc ván (giải hết hoặc hết giờ): hiện đáp án của các từ chưa tìm được, ẩn bàn
+     * phím và báo kết quả. Ở chế độ Hằng ngày thì hẹn quay lại ngày mai, còn các chế độ khác
+     * thì hiện nút chơi lại.
+     */
     private void endGame(boolean timeUp) {
         gameOver = true;
         stopTimer();
         typed.setLength(0);
         updateTyped();
-        for (int i = 0; i < targets.size(); i++) showTarget(i);   // reveals the words not found
-        keyboard.setVisibility(View.GONE);   // gives the results room on small screens
+        for (int i = 0; i < targets.size(); i++) showTarget(i);   // hiện đáp án các từ chưa tìm được
+        keyboard.setVisibility(View.GONE);   // nhường chỗ cho kết quả trên màn hình nhỏ
 
         String message;
         if (timeUp) {
@@ -338,9 +376,9 @@ public class ScrambleGamePlay extends AppCompatActivity {
         updateStatus();
     }
 
-    // ===================== Letters =====================
+    // ===================== Chữ cái =====================
 
-    /** needed[letter] = how many of that letter the unsolved targets still use. */
+    /** Đếm lại needed[chữ] = số lần chữ đó còn được dùng trong các từ giấu chưa giải. */
     private void countNeededLetters() {
         Arrays.fill(needed, 0);
         for (int i = 0; i < targets.size(); i++) {
@@ -349,7 +387,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         }
     }
 
-    /** How many of a letter can still be tapped: needed, minus the ones already typed. */
+    /** Số chữ letter còn bấm được: số chữ còn cần trừ đi số chữ đó đã có trong từ đang gõ. */
     private int available(int letter) {
         int inTyped = 0;
         for (int i = 0; i < typed.length(); i++) {
@@ -359,10 +397,11 @@ public class ScrambleGamePlay extends AppCompatActivity {
     }
 
     /**
-     * Updates every key:
-     *  - no unsolved word needs it          -> fades out for good (INVISIBLE, so other keys don't move)
-     *  - all of it is in the typed word     -> greyed out until backspace gives it back
-     *  - otherwise                          -> normal, badge shows how many are left
+     * Cập nhật mọi phím:
+     * - không còn từ chưa giải nào cần chữ đó -> mờ đi hẳn (INVISIBLE, để các phím khác
+     *     không bị xô lệch)
+     * - mọi chữ đó đều đang nằm trong từ đang gõ -> làm xám cho đến khi xóa bớt chữ
+     * - còn lại -> bình thường, số ở góc cho biết còn bao nhiêu chữ
      */
     private void updateKeys(boolean animate) {
         for (int i = 0; i < 26; i++) {
@@ -390,17 +429,19 @@ public class ScrambleGamePlay extends AppCompatActivity {
         }
     }
 
-    // ===================== Score =====================
+    // ===================== Điểm =====================
 
+    /** Điểm của một từ giấu: số chữ cái nhân với số điểm mỗi chữ. */
     private int points(String word) {
         return word.length() * getResources().getInteger(R.integer.scramble_points_per_letter);
     }
 
-    /** Bonus words are worth half. */
+    /** Điểm của từ thưởng: bằng một nửa từ thường. */
     private int bonusPoints(String word) {
         return points(word) / 2;
     }
 
+    /** Tổng điểm của các từ đã giải và các từ thưởng. */
     private int score() {
         int total = 0;
         for (String word : solved) {
@@ -410,6 +451,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         return total;
     }
 
+    /** Số từ giấu đã giải được. */
     private int solvedCount() {
         int count = 0;
         for (String word : solved) {
@@ -418,12 +460,17 @@ public class ScrambleGamePlay extends AppCompatActivity {
         return count;
     }
 
-    // ===================== Timed mode =====================
+    // ===================== Chế độ Tính giờ =====================
 
+    /** Thời gian của một ván Tính giờ, tính bằng mili giây. */
     private long fullTime() {
         return getResources().getInteger(R.integer.scramble_round_seconds) * 1000L;
     }
 
+    /**
+     * Bắt đầu đếm ngược thời gian còn lại: cập nhật dòng trạng thái mỗi lần đếm và kết thúc
+     * ván khi hết giờ.
+     */
     private void startTimer() {
         timer = Utils.startTimer(timeLeftMs, msLeft -> {
             timeLeftMs = msLeft;
@@ -434,33 +481,36 @@ public class ScrambleGamePlay extends AppCompatActivity {
         });
     }
 
+    /** Dừng bộ đếm giờ (nếu đang chạy). */
     private void stopTimer() {
         Utils.stopTimer(timer);
         timer = null;
     }
 
-    // ===================== Daily save =====================
+    // ===================== Lưu ván Hằng ngày =====================
 
-    /** solved as a list; "" for words not found yet. */
+    /** Chuyển mảng solved thành danh sách để lưu; từ chưa giải được ghi là "". */
     private ArrayList<String> solvedAsList() {
         ArrayList<String> list = new ArrayList<>();
         for (String word : solved) list.add(word == null ? "" : word);
         return list;
     }
 
+    /** Lưu các từ đã giải và các từ thưởng của ván Hằng ngày hôm nay. */
     private void saveDaily() {
-        // the daily seed is today's date
+        // seed của ván Hằng ngày chính là ngày hôm nay
         Utils.saveDaily(this, "scramble", seed, "daily_solved", solvedAsList());
         Utils.saveDaily(this, "scramble", seed, "daily_bonus", bonus);
     }
 
+    /** Đọc một danh sách đã lưu của ván Hằng ngày hôm nay (rỗng nếu hôm nay chưa chơi). */
     private List<String> loadDaily(String key) {
         return Utils.loadDaily(this, "scramble", key);
     }
 
-    // ===================== Building the views =====================
+    // ===================== Dựng giao diện =====================
 
-    /** A Wordle-style tile (the TileSet style), sizeDp square. */
+    /** Tạo một ô chữ kiểu Wordle (style TileSet), hình vuông cạnh sizeDp, cỡ chữ textSp. */
     private TextView makeTile(int sizeDp, float textSp) {
         TextView tile = new TextView(this, null, 0, R.style.TileSet);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(Utils.dp(this, sizeDp), Utils.dp(this, sizeDp));
@@ -470,7 +520,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         return tile;
     }
 
-    /** One row of empty tiles per hidden word. */
+    /** Dựng mỗi từ giấu thành một hàng ô trống. */
     private void buildTargetRows() {
         targetsContainer.removeAllViews();
         targetTiles = new TextView[targets.size()][];
@@ -479,7 +529,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
             row.setGravity(Gravity.CENTER_HORIZONTAL);
             targetTiles[i] = new TextView[targets.get(i).length()];
             for (int c = 0; c < targetTiles[i].length; c++) {
-                targetTiles[i][c] = makeTile(26, 14);   // 10 letters fit a 360dp phone
+                targetTiles[i][c] = makeTile(26, 14);   // vừa 10 chữ trên điện thoại rộng 360dp
                 row.addView(targetTiles[i][c]);
             }
             targetsContainer.addView(row);
@@ -487,7 +537,10 @@ public class ScrambleGamePlay extends AppCompatActivity {
         }
     }
 
-    /** Solved: green with the word typed. Game over and not solved: grey with the answer. Otherwise empty. */
+    /**
+     * Hiện hàng của từ giấu thứ i: đã giải thì màu xanh với từ đã gõ; hết ván mà chưa giải
+     * thì màu xám với đáp án; còn lại thì để trống.
+     */
     private void showTarget(int i) {
         for (int c = 0; c < targetTiles[i].length; c++) {
             TextView tile = targetTiles[i][c];
@@ -507,7 +560,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         }
     }
 
-    /** Tiles that show the word being typed. */
+    /** Tạo các ô hiện từ đang gõ. */
     private void buildTypedTiles() {
         for (int i = 0; i < typedTiles.length; i++) {
             typedTiles[i] = makeTile(30, 18);
@@ -516,6 +569,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         }
     }
 
+    /** Hiện từ đang gõ lên các ô: mỗi chữ một ô, ẩn các ô thừa. */
     private void updateTyped() {
         for (int i = 0; i < typedTiles.length; i++) {
             if (i < typed.length()) {
@@ -528,15 +582,15 @@ public class ScrambleGamePlay extends AppCompatActivity {
     }
 
     /**
-     * QWERTY keyboard. Rows have 10, 9 and 7 letters, and the middle row is pushed in by
-     * half a key on each side, so the rows are staggered like a real keyboard.
+     * Dựng bàn phím QWERTY. Các hàng có 10, 9 và 7 chữ; hàng giữa thụt vào nửa phím mỗi bên
+     * nên các hàng so le giống bàn phím thật. Hàng cuối có thêm phím ENTER và phím xóa.
      */
     private void buildKeyboard() {
         keyboard = findViewById(R.id.scramble_keyboard);
         int rowGap = getResources().getDimensionPixelSize(R.dimen.key_row_gap);
         for (int r = 0; r < KEY_ROWS.length; r++) {
             LinearLayout row = new LinearLayout(this);
-            row.setBaselineAligned(false);   // keep all keys at the same height
+            row.setBaselineAligned(false);   // giữ mọi phím cùng chiều cao
             LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             if (r > 0) rowParams.topMargin = rowGap;
@@ -547,19 +601,21 @@ public class ScrambleGamePlay extends AppCompatActivity {
             for (char letter : KEY_ROWS[r].toCharArray()) row.addView(letterKey(letter));
             if (r == 1) row.addView(spacer(0.5f));
             if (r == 2) row.addView(actionKey("⌫", v -> backspace(), v -> {
-                clearTyped();   // hold backspace to clear the whole word
+                clearTyped();   // giữ phím xóa để xóa cả từ
                 return true;
             }));
             keyboard.addView(row);
         }
     }
 
+    /** Tạo khoảng trống rộng weight phím, dùng để thụt hàng phím giữa. */
     private Space spacer(float weight) {
         Space space = new Space(this);
         space.setLayoutParams(new LinearLayout.LayoutParams(0, 1, weight));
         return space;
     }
 
+    /** Tạo nền bo góc cho phím với màu colorRes. */
     private GradientDrawable keyBackground(int colorRes) {
         GradientDrawable background = new GradientDrawable();
         background.setColor(getColor(colorRes));
@@ -567,6 +623,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         return background;
     }
 
+    /** Kích thước và khoảng cách của một phím rộng weight phím. */
     private LinearLayout.LayoutParams keyParams(float weight) {
         int gap = getResources().getDimensionPixelSize(R.dimen.key_gap) / 2;
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -575,7 +632,10 @@ public class ScrambleGamePlay extends AppCompatActivity {
         return params;
     }
 
-    /** A letter key: the letter in the middle and a count badge in the top-right corner. */
+    /**
+     * Tạo phím chữ: chữ cái ở giữa và số đếm ở góc trên bên phải. Bấm phím để thêm chữ vào
+     * từ đang gõ.
+     */
     private FrameLayout letterKey(char letter) {
         FrameLayout key = new FrameLayout(this);
         key.setLayoutParams(keyParams(1f));
@@ -612,7 +672,10 @@ public class ScrambleGamePlay extends AppCompatActivity {
         return key;
     }
 
-    /** ENTER and backspace: 1.5 keys wide, in the action color. */
+    /**
+     * Tạo phím ENTER hoặc phím xóa: rộng 1.5 phím, màu của phím chức năng. onLongClick (có
+     * thể null) chạy khi giữ phím.
+     */
     private TextView actionKey(String label, View.OnClickListener onClick, View.OnLongClickListener onLongClick) {
         TextView key = new TextView(this);
         key.setLayoutParams(keyParams(1.5f));
@@ -629,15 +692,16 @@ public class ScrambleGamePlay extends AppCompatActivity {
         return key;
     }
 
-    /** The theme's standard touch ripple. */
+    /** Id hiệu ứng gợn sóng khi chạm theo giao diện hiện tại. */
     private int rippleId() {
         TypedValue value = new TypedValue();
         getTheme().resolveAttribute(android.R.attr.selectableItemBackground, value, true);
         return value.resourceId;
     }
 
-    // ===================== Status, messages, bonus list =====================
+    // ===================== Trạng thái, tin nhắn, danh sách từ thưởng =====================
 
+    /** Thêm một từ thưởng vào danh sách (nếu chưa có) và hiện nó thành một chip. */
     private void addBonusWord(String word) {
         if (bonus.contains(word)) return;
         bonus.add(word);
@@ -646,10 +710,10 @@ public class ScrambleGamePlay extends AppCompatActivity {
         chip.setTextColor(getColor(R.color.md_on_secondary_container));
         chip.setChipBackgroundColor(ColorStateList.valueOf(getColor(R.color.md_secondary_container)));
         chip.setChipStrokeWidth(0);
-        bonusGroup.addView(chip, 0);   // newest first
+        bonusGroup.addView(chip, 0);   // từ mới nhất đứng đầu
     }
 
-    /** Status line, e.g. "Timed · 3/10 words · 120 pts · 2:35". */
+    /** Cập nhật dòng trạng thái, ví dụ "Timed · 3/10 words · 120 pts · 2:35". */
     private void updateStatus() {
         String details = loading ? null
                 : solvedCount() + "/" + targets.size() + " words · " + score() + " pts";

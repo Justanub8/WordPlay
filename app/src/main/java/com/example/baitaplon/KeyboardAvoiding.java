@@ -13,33 +13,30 @@ import androidx.core.view.WindowInsetsCompat;
 import java.util.List;
 
 /**
- * Android version of React Native's KeyboardAvoidingView.
- *
- * The app draws edge-to-edge, which turns off android:windowSoftInputMode="adjustResize".
- * This puts that behaviour back for a screen's root view:
- *  - pads the root by the status/navigation bars, and by the keyboard height while it is open
- *  - follows the keyboard's open/close animation frame by frame
- *  - scrolls the focused text field into view once the keyboard has opened
- *
- * Usage in onCreate, after setContentView:
- *     KeyboardAvoiding.apply(findViewById(R.id.main));
+ * Giữ nội dung màn hình không bị thanh hệ thống và bàn phím che (giống KeyboardAvoidingView
+ * của React Native). Vì ứng dụng vẽ tràn viền nên Android không tự thu nhỏ màn hình khi bàn
+ * phím mở; lớp này thêm khoảng đệm theo chiều cao bàn phím, chạy theo hiệu ứng bàn phím trượt
+ * lên/xuống và cuộn ô nhập đang chọn vào vùng nhìn thấy.
  */
 public final class KeyboardAvoiding {
 
+    /** Không cho tạo đối tượng: lớp này chỉ có hàm tĩnh. */
     private KeyboardAvoiding() {}
 
+    /** Bật tính năng tránh bàn phím cho view gốc của màn hình (không cần làm gì thêm khi bàn phím đổi). */
     public static void apply(@NonNull View root) {
         apply(root, null);
     }
 
     /**
-     * @param onKeyboardChanged optional; runs after the keyboard has finished opening or closing,
-     *                          e.g. to scroll a game board so the active row stays visible.
+     * Bật tính năng tránh bàn phím cho view gốc của màn hình.
+     * onKeyboardChanged (có thể null) chạy sau khi bàn phím mở hoặc đóng xong,
+     * ví dụ để cuộn bảng chơi sao cho hàng đang nhập vẫn nhìn thấy được.
      */
     public static void apply(@NonNull View root, @Nullable Runnable onKeyboardChanged) {
         final boolean[] animating = {false};
 
-        // Final position: whenever insets change (keyboard shown/hidden, rotation, etc.)
+        // Vị trí cuối cùng: mỗi khi vùng bị che thay đổi (mở/đóng bàn phím, xoay màn hình...)
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             if (!animating[0]) {
                 applyPadding(v, insets);
@@ -48,15 +45,17 @@ public final class KeyboardAvoiding {
             return insets;
         });
 
-        // Smooth: follow the keyboard while it slides in or out
+        // Mượt: đệm theo bàn phím từng khung hình trong lúc nó trượt lên/xuống
         ViewCompat.setWindowInsetsAnimationCallback(root,
                 new WindowInsetsAnimationCompat.Callback(
                         WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_STOP) {
+                    // Trước khi hiệu ứng bắt đầu: đánh dấu là bàn phím đang chuyển động
                     @Override
                     public void onPrepare(@NonNull WindowInsetsAnimationCompat animation) {
                         if (isIme(animation)) animating[0] = true;
                     }
 
+                    // Mỗi khung hình của hiệu ứng: cập nhật khoảng đệm theo vị trí bàn phím
                     @NonNull
                     @Override
                     public WindowInsetsCompat onProgress(@NonNull WindowInsetsCompat insets,
@@ -65,6 +64,7 @@ public final class KeyboardAvoiding {
                         return insets;
                     }
 
+                    // Hiệu ứng kết thúc: đặt khoảng đệm cuối cùng rồi cuộn ô nhập vào vùng nhìn thấy
                     @Override
                     public void onEnd(@NonNull WindowInsetsAnimationCompat animation) {
                         if (!isIme(animation)) return;
@@ -78,10 +78,15 @@ public final class KeyboardAvoiding {
         ViewCompat.requestApplyInsets(root);
     }
 
+    /** Trả về true nếu hiệu ứng này là của bàn phím (IME), không phải thanh hệ thống. */
     private static boolean isIme(WindowInsetsAnimationCompat animation) {
         return (animation.getTypeMask() & WindowInsetsCompat.Type.ime()) != 0;
     }
 
+    /**
+     * Thêm khoảng đệm cho view bằng kích thước thanh trạng thái/thanh điều hướng/tai thỏ;
+     * cạnh dưới lấy giá trị lớn hơn giữa thanh điều hướng và chiều cao bàn phím.
+     */
     private static void applyPadding(View v, WindowInsetsCompat insets) {
         Insets bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
@@ -89,10 +94,11 @@ public final class KeyboardAvoiding {
         v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
     }
 
+    /** Sau khi bàn phím đổi xong: cuộn ô đang nhập vào vùng nhìn thấy, rồi gọi onKeyboardChanged (nếu có). */
     private static void afterKeyboardChange(View root, @Nullable Runnable onKeyboardChanged) {
         View focused = root.findFocus();
         if (focused != null && focused.getWidth() > 1 && focused.getHeight() > 1) {
-            // Ask the nearest ScrollView / NestedScrollView to bring the field into view
+            // Nhờ ScrollView / NestedScrollView gần nhất cuộn ô nhập vào vùng nhìn thấy
             Rect rect = new Rect(0, 0, focused.getWidth(), focused.getHeight());
             focused.requestRectangleOnScreen(rect, false);
         }

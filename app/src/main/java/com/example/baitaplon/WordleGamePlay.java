@@ -28,46 +28,51 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Wordle game screen.
- *
- * Flow: onCreate -> startGame -> player types -> submitGuess -> addGuess -> (flip row) -> afterGuess -> endGame
- * Modes (sent from WordleMainScreen): "daily", "unlimited", "hardmode", "timed".
+ * Màn hình chơi Wordle: đoán một từ tiếng Anh 5 chữ cái trong tối đa 6 lần.
+ * Luồng chạy: onCreate -> startGame -> người chơi gõ -> submitGuess -> addGuess -> (lật hàng) ->
+ * afterGuess -> endGame
+ * Các chế độ (nhận từ WordleMainScreen): "daily", "unlimited", "hardmode", "timed".
  */
 public class WordleGamePlay extends AppCompatActivity {
 
-    // Result of each letter in a guess
-    private static final char GREEN = 'G';   // right letter, right spot
-    private static final char YELLOW = 'Y';  // letter is in the word, wrong spot
-    private static final char GREY = 'X';    // letter is not in the word
+    // Kết quả của mỗi chữ trong một lần đoán
+    private static final char GREEN = 'G';   // đúng chữ, đúng vị trí
+    private static final char YELLOW = 'Y';  // có chữ này trong từ, nhưng sai vị trí
+    private static final char GREY = 'X';    // không có chữ này trong từ
 
-    // Views
+    // Các view
     private TextView[][] tiles;
-    private EditText input;          // hidden text box that receives the keyboard typing
+    private EditText input;          // ô nhập ẩn nhận chữ gõ từ bàn phím
     private TextView statusText;
     private TextView messageText;
     private MaterialButton btnPlayAgain;
 
-    // Game state
+    // Trạng thái ván chơi
     private String mode;
-    private int rows;                // max guesses (6)
-    private int cols;                // word length (5)
-    private final List<String> words = new ArrayList<>();            // possible answers
-    private final Set<String> allowedGuesses = new HashSet<>();      // words the player may guess
+    private int rows;                // số lần đoán tối đa (6)
+    private int cols;                // độ dài từ (5)
+    private final List<String> words = new ArrayList<>();            // các đáp án có thể
+    private final Set<String> allowedGuesses = new HashSet<>();      // các từ người chơi được phép đoán
     private final ArrayList<String> guesses = new ArrayList<>();
     private String answer;
     private boolean gameOver;
-    private boolean revealing;       // true while a row is flipping; typing is ignored
+    private boolean revealing;       // true khi một hàng đang lật; bỏ qua chữ gõ vào
 
-    // Hard mode: hints already given that must be reused
-    private char[] greenLetters;     // greenLetters[i] = letter that must be at position i (0 = none)
-    private String mustContain;      // letters that were green or yellow
+    // Chế độ Khó: các gợi ý đã có phải được dùng lại
+    private char[] greenLetters;     // greenLetters[i] = chữ bắt buộc ở vị trí i (0 = không có)
+    private String mustContain;      // các chữ đã từng được tô xanh hoặc vàng
 
-    // Timed mode
+    // Chế độ Tính giờ
     private CountDownTimer timer;
     private long timeLeftMs;
 
-    // ===================== Setup =====================
+    // ===================== Khởi tạo =====================
 
+    /**
+     * Chạy khi mở màn hình: đọc chế độ chơi, lấy các ô chữ và view, nạp danh sách từ, rồi
+     * bắt đầu ván: tiếp tục ván cũ nếu màn hình vừa xoay, ván của hôm nay nếu là chế độ Hằng
+     * ngày, hoặc một từ ngẫu nhiên mới.
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -105,7 +110,7 @@ public class WordleGamePlay extends AppCompatActivity {
 
         //Lấy ra dữ liệu được lưu của màn chơi hiện tại được lưu vào quan onSaveInstanceState()
         if (savedInstanceState != null) {
-            // Screen was rotated: continue the same game
+            // Màn hình vừa xoay: chơi tiếp ván cũ
             startGame(savedInstanceState.getString("answer"),
                     savedInstanceState.getStringArrayList("guesses"),
                     savedInstanceState.getLong("timeLeft"));
@@ -116,7 +121,10 @@ public class WordleGamePlay extends AppCompatActivity {
         }
     }
 
-    //Lưu dữ liệu màn chơi hiện tại: đáp án, các từ người chơi đã đoán, thời gian còn lại(timed_mode)
+    /**
+     * Lưu dữ liệu màn chơi hiện tại (đáp án, các từ người chơi đã đoán, thời gian còn lại ở
+     * chế độ Tính giờ) trước khi màn hình bị tạo lại, ví dụ khi xoay.
+     */
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -124,16 +132,23 @@ public class WordleGamePlay extends AppCompatActivity {
         outState.putStringArrayList("guesses", guesses);
         outState.putLong("timeLeft", timeLeftMs);
     }
-    //Khi thoát thì dừng bộ đếm thời gian (timed_mode) nếu không sẽ tiếp tục chạy ngầm
+
+    /**
+     * Khi thoát thì dừng bộ đếm thời gian (chế độ Tính giờ), nếu không nó sẽ tiếp tục chạy
+     * ngầm.
+     */
     @Override
     protected void onDestroy() {
         super.onDestroy();
         stopTimer();
     }
 
-    // ===================== Game flow =====================
+    // ===================== Diễn biến ván chơi =====================
 
-    /** Clears the board and starts a game. oldGuesses are replayed without animation. */
+    /**
+     * Xóa bảng và bắt đầu ván mới với đáp án newAnswer. Các lượt đoán cũ (oldGuesses) được
+     * đặt lại lên bảng mà không có hiệu ứng.
+     */
     private void startGame(String newAnswer, List<String> oldGuesses, long timeMs) {
         stopTimer();
         answer = newAnswer; //lấy từ mới làm đáp án
@@ -155,7 +170,7 @@ public class WordleGamePlay extends AppCompatActivity {
         input.setText("");
         btnPlayAgain.setVisibility(View.GONE);//Tắt hiển thị chữ chơi lại
         Utils.showMessage(messageText, "Tap the board and type your guess, then press Done", R.color.md_on_surface_variant);
-        //?
+        // Đặt lại các lượt đoán cũ lên bảng (không có hiệu ứng lật)
         for (String g : new ArrayList<>(oldGuesses)) {
             if (!gameOver) addGuess(g, false);
         }
@@ -167,7 +182,10 @@ public class WordleGamePlay extends AppCompatActivity {
         updateStatus();
     }
 
-    /** Called when the player presses Done / Enter. */
+    /**
+     * Gọi khi người chơi bấm Done / Enter: kiểm tra từ đoán (đủ chữ, có trong danh sách từ,
+     * đúng luật chế độ Khó) rồi đưa lên bảng; nếu sai thì lắc hàng và báo lý do.
+     */
     private void submitGuess() {
         if (gameOver || revealing) return;
         String guess = input.getText().toString();//Lấy text từ input
@@ -181,7 +199,7 @@ public class WordleGamePlay extends AppCompatActivity {
             reject("Not in word list");
             return;
         }
-        //hard_mode
+        // chế độ Khó
         if (mode.equals("hardmode")) {
             String problem = checkHardMode(guess);//check điều kiện của hardmode fail
             if (problem != null) {
@@ -192,7 +210,10 @@ public class WordleGamePlay extends AppCompatActivity {
         addGuess(guess, true);//hàm từ thêm vào danh sách những từ đã đoán
     }
 
-    /** Puts a guess on the board, colors it, and checks for a win or loss. */
+    /**
+     * Đặt từ đoán lên bảng, tô màu từng chữ (có hiệu ứng lật nếu animate) và kiểm tra thắng
+     * hay thua.
+     */
     private void addGuess(String guess, boolean animate) {
         int row = guesses.size();//Thứ tự của từ vừa đoán
         guesses.add(guess);//Thêm vào danh sách từ đã đoán
@@ -204,7 +225,7 @@ public class WordleGamePlay extends AppCompatActivity {
         boolean won = guess.equals(answer);//Biến check nếu thắng
         boolean lost = !won && guesses.size() == rows;//Thua khi đáp án không đúng và đã hết số lần đoán
         if (won || lost) {//Khi game kết thúc thì
-            gameOver = true;   // stop input right away, even before the flip finishes
+            gameOver = true;   // chặn nhập ngay lập tức, kể cả trước khi hàng lật xong
             stopTimer();
         }
 
@@ -225,7 +246,10 @@ public class WordleGamePlay extends AppCompatActivity {
             afterGuess(won, lost);
         }
     }
-    /**Sau khi lần đoán kết thúc thì gọi hàm để hiển thị tin nhắn */
+    /**
+     * Sau khi hàng vừa đoán đã hiện xong: kết thúc ván nếu thắng hoặc thua, nếu không thì
+     * chuẩn bị cho lượt đoán tiếp theo.
+     */
     private void afterGuess(boolean won, boolean lost) {
         if (won) {
             endGame(true, false);
@@ -233,13 +257,17 @@ public class WordleGamePlay extends AppCompatActivity {
             endGame(false, false);
         } else {
             Utils.showMessage(messageText, "", R.color.md_on_background);
-            showTyping();   // show anything typed while the row was flipping
+            showTyping();   // hiện những chữ đã gõ trong lúc hàng đang lật
             updateStatus();
         }
         messageText.post(this::scrollToCurrentRow);
     }
 
-    /**Sau khi lượt chơi kết thúc thì in ra tin nhắn cho người chơi */
+    /**
+     * Kết thúc ván: dừng bộ đếm giờ, ẩn bàn phím và in ra tin nhắn cho người chơi (thắng,
+     * thua hoặc hết giờ, kèm đáp án). Ở chế độ Hằng ngày thì hẹn quay lại ngày mai, còn các
+     * chế độ khác thì hiện nút chơi lại.
+     */
     private void endGame(boolean won, boolean timeUp) {
         gameOver = true;
         stopTimer();
@@ -264,13 +292,15 @@ public class WordleGamePlay extends AppCompatActivity {
     }
 
     /**
-     * Compares a guess with the answer.
-     * Returns one char per letter: G = green, Y = yellow, X = grey.
-     * Example: answer "CRANE", guess "REACT" -> "YYGYX"
+     * So sánh từ đoán với đáp án, trả về một ký tự cho mỗi chữ: G = xanh (đúng chữ, đúng vị
+     * trí), Y = vàng (có trong từ nhưng sai vị trí), X = xám (không có trong từ).
+     * Ví dụ: đáp án "CRANE", đoán "REACT" -> "YYGYX".
+     * Lượt 1 đánh dấu các chữ xanh; lượt 2 mới xét chữ vàng trong số các chữ của đáp án chưa
+     * được khớp, để một chữ lặp lại không bị tính vàng quá số lần nó có trong đáp án.
      */
     private String score(String guess) {
         char[] result = new char[cols]; //Tạo list kí tự mới
-        StringBuilder leftover = new StringBuilder();   // answer letters not matched as green
+        StringBuilder leftover = new StringBuilder();   // các chữ của đáp án chưa được khớp là chữ xanh
 
         // Check từ đúng, vị trí đúng
         for (int i = 0; i < cols; i++) {
@@ -293,9 +323,12 @@ public class WordleGamePlay extends AppCompatActivity {
         return new String(result);
     }
 
-    // ===================== Hard mode =====================
+    // ===================== Chế độ Khó =====================
 
-    /** Saves green letters and the letters found so far, for hard mode checks. */
+    /**
+     * Ghi nhớ các gợi ý đã có (chữ xanh ở vị trí nào, những chữ nào có trong từ) để kiểm tra
+     * luật chế độ Khó.
+     */
     private void rememberHints(String guess, String result) {
         for (int i = 0; i < cols; i++) {
             char letter = guess.charAt(i);
@@ -304,7 +337,10 @@ public class WordleGamePlay extends AppCompatActivity {
         }
     }
 
-    /** Returns why a guess breaks hard mode rules, or null if it is allowed. */
+    /**
+     * Kiểm tra luật chế độ Khó: chữ xanh phải giữ nguyên vị trí và mọi chữ đã biết có trong
+     * từ phải được dùng lại. Trả về lý do vi phạm, hoặc null nếu từ đoán hợp lệ.
+     */
     private String checkHardMode(String guess) {
         for (int i = 0; i < cols; i++) {
             if (greenLetters[i] != 0 && guess.charAt(i) != greenLetters[i]) {
@@ -317,12 +353,17 @@ public class WordleGamePlay extends AppCompatActivity {
         return null;
     }
 
-    // ===================== Timed mode =====================
+    // ===================== Chế độ Tính giờ =====================
 
+    /** Thời gian của một ván Tính giờ, tính bằng mili giây. */
     private long fullTime() {
         return getResources().getInteger(R.integer.wordle_timed_seconds) * 1000L;
     }
 
+    /**
+     * Bắt đầu đếm ngược thời gian còn lại: cập nhật dòng trạng thái mỗi lần đếm và kết thúc
+     * ván (thua) khi hết giờ.
+     */
     private void startTimer() {
         timer = Utils.startTimer(timeLeftMs, msLeft -> {
             timeLeftMs = msLeft;
@@ -334,15 +375,20 @@ public class WordleGamePlay extends AppCompatActivity {
         });
     }
 
+    /** Dừng bộ đếm giờ (nếu đang chạy). */
     private void stopTimer() {
         Utils.stopTimer(timer);
         timer = null;
     }
 
-    // ===================== Typing =====================
+    // ===================== Nhập chữ =====================
 
+    /**
+     * Cài đặt ô nhập ẩn: chỉ cho gõ chữ A-Z in hoa, tối đa một hàng; chép chữ đang gõ lên
+     * các ô của hàng hiện tại; bấm Done / Enter để gửi từ đoán.
+     */
     private void setupInput() {
-        // Only A-Z, uppercase, at most one row of letters
+        // Chỉ cho gõ A-Z, in hoa, tối đa một hàng chữ
         InputFilter lettersOnly = (source, start, end, dest, dstart, dend) -> {
             String text = source.subSequence(start, end).toString().toUpperCase().replaceAll("[^A-Z]", "");
             return text.length() == end - start ? null : text;
@@ -350,14 +396,20 @@ public class WordleGamePlay extends AppCompatActivity {
         input.setFilters(new InputFilter[]{
                 new InputFilter.AllCaps(), lettersOnly, new InputFilter.LengthFilter(cols)});
 
-        // Copy typing into the tiles
+        // Chép chữ đang gõ lên các ô
         input.addTextChangedListener(new TextWatcher() {
+            /** Không dùng (bắt buộc phải có vì TextWatcher là interface). */
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
+            /** Không dùng (bắt buộc phải có vì TextWatcher là interface). */
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {}
 
+            /**
+             * Sau khi chữ trong ô nhập thay đổi: hiện chữ lên hàng hiện tại và xóa
+             * tin nhắn cũ.
+             */
             @Override
             public void afterTextChanged(Editable s) {
                 if (gameOver || revealing) return;
@@ -366,15 +418,15 @@ public class WordleGamePlay extends AppCompatActivity {
             }
         });
 
-        // Done / Enter submits the guess
+        // Bấm Done / Enter để gửi từ đoán
         input.setOnEditorActionListener((v, actionId, event) -> {
-            // A hardware Enter key sends key-down and key-up; only react once
+            // Phím Enter thật gửi cả sự kiện nhấn và nhả; chỉ xử lý một lần
             if (event == null || event.getAction() == KeyEvent.ACTION_DOWN) submitGuess();
-            return true;   // keep the keyboard open
+            return true;   // giữ bàn phím mở
         });
     }
 
-    /** Shows what is typed in the hidden input on the current row. */
+    /** Hiện những chữ đang gõ trong ô nhập ẩn lên hàng hiện tại của bảng. */
     private void showTyping() {
         int row = guesses.size();
         if (row >= rows) return;
@@ -384,56 +436,62 @@ public class WordleGamePlay extends AppCompatActivity {
         }
     }
 
-    /**Hàm để hiển thị bàn phím để nhập */
+    /** Hiện bàn phím để người chơi nhập từ đoán (không hiện nếu ván đã kết thúc). */
     private void showKeyboard() {
         if (gameOver) return;
         input.requestFocus();
         InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         imm.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
     }
-    /**Hàm để ẩn bàn phím*/
+    /** Ẩn bàn phím. */
     private void hideKeyboard() {
         InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         imm.hideSoftInputFromWindow(input.getWindowToken(), 0);
         input.clearFocus();
     }
 
-    // ===================== Words =====================
+    // ===================== Danh sách từ =====================
 
     /**
-     * Answers come from res/raw/wordle_answers.txt.
-     * Allowed guesses come from res/raw/wordle_guesses.txt (5-letter words from the ENABLE word list).
+     * Nạp danh sách từ: đáp án lấy từ res/raw/wordle_answers.txt, các từ được phép đoán lấy
+     * từ res/raw/wordle_guesses.txt (các từ 5 chữ cái trong danh sách ENABLE). Mọi đáp án
+     * cũng luôn là từ đoán hợp lệ.
      */
     private void loadWords() {
         Utils.readWords(this, R.raw.wordle_answers, cols, cols, words);
         if (words.isEmpty()) words.add("FEAST");
 
         Utils.readWords(this, R.raw.wordle_guesses, cols, cols, allowedGuesses);
-        allowedGuesses.addAll(words);   // every answer is always a valid guess
+        allowedGuesses.addAll(words);   // mọi đáp án đều luôn là từ đoán hợp lệ
     }
 
+    /** Chọn ngẫu nhiên một đáp án. */
     private String randomWord() {
         return words.get(new Random().nextInt(words.size()));
     }
 
-    /** Same word for everyone on the same day. */
+    /**
+     * Đáp án của ván Hằng ngày: tính từ ngày hôm nay, nên mọi người có cùng một từ trong
+     * cùng một ngày.
+     */
     private String dailyAnswer() {
         int index = (int) ((Utils.getToday() * 7919L) % words.size());
         return words.get(index);
     }
 
-    /** Today's saved guesses, so the daily game can't be restarted. */
+    /** Đọc các lượt đoán đã lưu của hôm nay, để ván Hằng ngày không thể chơi lại từ đầu. */
     private List<String> loadDailyGuesses() {
         return Utils.loadDaily(this, "wordle", "daily_guesses");
     }
 
+    /** Lưu các lượt đoán của ván Hằng ngày hôm nay. */
     private void saveDailyGuesses() {
         Utils.saveDaily(this, "wordle", Utils.getToday(), "daily_guesses", guesses);
     }
 
-    // ===================== Board UI =====================
+    // ===================== Giao diện bảng =====================
 
-    /** Puts a letter in a tile ("" clears it). */
+    /** Đặt một chữ vào ô (row, col); chuỗi rỗng "" sẽ xóa ô. */
     private void setTileLetter(int row, int col, String letter) {
         tiles[row][col].setText(letter);
         tiles[row][col].setBackgroundResource(letter.isEmpty()
@@ -441,7 +499,7 @@ public class WordleGamePlay extends AppCompatActivity {
                 : R.drawable.bg_wordle_tile_filled);
     }
 
-    /** Colors a tile green, yellow or grey. */
+    /** Tô ô (row, col) màu xanh, vàng hoặc xám theo kết quả của chữ đó. */
     private void colorTile(int row, int col, char result) {
         int background;
         if (result == GREEN) background = R.drawable.bg_wordle_tile_correct;
@@ -452,15 +510,15 @@ public class WordleGamePlay extends AppCompatActivity {
         tiles[row][col].setTextColor(getColor(R.color.tile_text_on_state));
     }
 
-    /** Status line, e.g. "Timed · 4 guesses left · 1:35". */
+    /** Cập nhật dòng trạng thái, ví dụ "Timed · 4 guesses left · 1:35". */
     private void updateStatus() {
         int left = rows - guesses.size();
         Utils.showStatus(statusText, mode, left + (left == 1 ? " guess left" : " guesses left"), timeLeftMs);
     }
 
-    /** Keeps the row being typed (or the end message) visible above the keyboard. */
+    /** Cuộn màn hình để hàng đang gõ (hoặc tin nhắn cuối ván) luôn nằm trên bàn phím. */
     private void scrollToCurrentRow() {
-        if (tiles == null || messageText == null) return;   // called before setup finished
+        if (tiles == null || messageText == null) return;   // được gọi trước khi khởi tạo xong
         View target;
         if (gameOver || guesses.size() >= rows) {
             target = btnPlayAgain.getVisibility() == View.VISIBLE ? btnPlayAgain : messageText;
@@ -470,7 +528,7 @@ public class WordleGamePlay extends AppCompatActivity {
         target.requestRectangleOnScreen(new Rect(0, 0, target.getWidth(), target.getHeight()));
     }
 
-    /** Shakes the current row and shows why the guess was not accepted. */
+    /** Lắc hàng hiện tại và hiện lý do từ đoán không được chấp nhận. */
     private void reject(String reason) {
         int row = guesses.size();
         float d = getResources().getDisplayMetrics().density;
@@ -483,7 +541,10 @@ public class WordleGamePlay extends AppCompatActivity {
         Snackbar.make(findViewById(R.id.main), reason, Snackbar.LENGTH_SHORT).show();
     }
 
-    /** Flips each tile one after another and colors it halfway through the flip. */
+    /**
+     * Lật lần lượt từng ô trong hàng và tô màu ô khi lật được nửa chừng. Gọi onDone khi ô
+     * cuối cùng lật xong.
+     */
     private void flipRow(int row, String result, Runnable onDone) {
         int flip = getResources().getInteger(R.integer.anim_tile_flip);
         int delay = getResources().getInteger(R.integer.anim_tile_flip_stagger);

@@ -25,19 +25,18 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Boggle game screen: a 10 x 10 board, drag across letters to make words.
- *
- * Modes (sent from BoggleMainScreen): "daily", "unlimited", "hardmode", "timed".
- *  - daily:     same board for everyone today, words found are saved
- *  - unlimited: no timer, new board any time
- *  - hardmode:  only words with 5+ letters count
- *  - timed:     find as many words as possible before time runs out
+ * Màn hình chơi Boggle: bảng 10 x 10, kéo tay qua các chữ cái để tạo từ.
+ * Các chế độ (nhận từ BoggleMainScreen): "daily", "unlimited", "hardmode", "timed".
+ * - daily (Hằng ngày): cả ngày mọi người chơi cùng một bảng, các từ đã tìm được được lưu lại
+ * - unlimited (Không giới hạn): không tính giờ, tạo bảng mới bất cứ lúc nào
+ * - hardmode (Khó): chỉ tính các từ từ 5 chữ cái trở lên
+ * - timed (Tính giờ): tìm càng nhiều từ càng tốt trước khi hết giờ
  */
 public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.Listener {
 
     private static final int MIN_WORDS_ON_BOARD = 20;
 
-    // Views
+    // Các view
     private BoggleGridView grid;
     private TextView statusText;
     private TextView currentWordText;
@@ -45,26 +44,31 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
     private MaterialButton btnPlayAgain;
     private ChipGroup foundWordsGroup;
 
-    // Game state
+    // Trạng thái ván chơi
     private String mode;
     private int size;
     private int minLength;
-    private long seed;                                      // same seed = same board
+    private long seed;                                      // cùng seed = cùng bảng
     private BoggleBoard board;
-    private Set<String> allWords = new HashSet<>();         // every word hidden on the board
+    private Set<String> allWords = new HashSet<>();         // mọi từ có trên bảng
     private final ArrayList<String> found = new ArrayList<>();
     private ArrayList<String> wordsToRestore = new ArrayList<>();
     private boolean loading;
     private boolean gameOver;
 
-    // Timed mode
+    // Chế độ Tính giờ
     private CountDownTimer timer;
     private long timeLeftMs;
 
     private final ExecutorService background = Executors.newSingleThreadExecutor();
 
-    // ===================== Setup =====================
+    // ===================== Khởi tạo =====================
 
+    /**
+     * Chạy khi mở màn hình: đọc chế độ chơi, lấy các view, rồi bắt đầu ván: dựng lại ván cũ
+     * nếu màn hình vừa xoay, ván của hôm nay nếu là chế độ Hằng ngày, hoặc một bảng ngẫu
+     * nhiên mới.
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -89,7 +93,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         btnPlayAgain.setOnClickListener(v -> startGame(new Random().nextLong(), new ArrayList<>(), fullTime()));
 
         if (savedInstanceState != null) {
-            // Screen was rotated: rebuild the same board from its seed
+            // Màn hình vừa xoay: dựng lại đúng bảng cũ từ seed của nó
             startGame(savedInstanceState.getLong("seed"),
                     savedInstanceState.getStringArrayList("found"),
                     savedInstanceState.getLong("timeLeft"));
@@ -100,6 +104,10 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         }
     }
 
+    /**
+     * Lưu seed, các từ đã tìm và thời gian còn lại trước khi màn hình bị tạo lại (ví dụ khi
+     * xoay), để dựng lại đúng ván đó.
+     */
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -108,6 +116,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         outState.putLong("timeLeft", timeLeftMs);
     }
 
+    /** Chạy khi đóng màn hình: dừng bộ đếm giờ và luồng nền. */
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -115,9 +124,13 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         background.shutdownNow();
     }
 
-    // ===================== Game flow =====================
+    // ===================== Diễn biến ván chơi =====================
 
-    /** Builds the board on a background thread, then shows it and re-adds any words already found. */
+    /**
+     * Bắt đầu một ván với seed cho trước: xóa trạng thái cũ, tạo bảng trên luồng nền (vì có
+     * thể chậm), rồi quay về luồng giao diện để hiện bảng và tô lại các từ đã tìm
+     * (oldFound).
+     */
     private void startGame(long newSeed, List<String> oldFound, long timeMs) {
         stopTimer();
         seed = newSeed;
@@ -140,12 +153,16 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
             Set<String> words = newBoard.generate(dictionary, minLength, MIN_WORDS_ON_BOARD);
 
             runOnUiThread(() -> {
-                if (isDestroyed() || newSeed != seed) return;   // screen closed, or a newer board was asked for
+                if (isDestroyed() || newSeed != seed) return;   // màn hình đã đóng, hoặc đã yêu cầu một bảng mới hơn
                 showBoard(newBoard, words);
             });
         });
     }
 
+    /**
+     * Hiện bảng vừa tạo, tô lại các từ đã tìm trước đó, bật bộ đếm giờ (chế độ Tính giờ)
+     * hoặc nút "Bảng mới", rồi mở khóa bảng cho người chơi.
+     */
     private void showBoard(BoggleBoard newBoard, Set<String> words) {
         board = newBoard;
         allWords = words;
@@ -168,16 +185,20 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         updateStatus();
     }
 
+    /** Trong lúc kéo: hiện các chữ đang chọn phía trên bảng. */
     @Override
     public void onSelectionChanged(String word) {
         currentWordText.setText(word);
     }
 
-    /** The player lifted their finger: check the word. */
+    /**
+     * Người chơi nhấc tay: kiểm tra từ (đủ dài chưa, đã tìm chưa, có trên bảng không), cộng
+     * điểm nếu đúng và báo kết quả.
+     */
     @Override
     public void onWordSelected(String word, List<Integer> path) {
         currentWordText.setText("");
-        if (loading || gameOver || path.size() < 2) return;   // a single tap is not a word
+        if (loading || gameOver || path.size() < 2) return;   // chạm một lần không phải là từ
 
         if (word.length() < minLength) {
             Utils.showMessage(messageText, "Words need at least " + minLength + " letters", R.color.md_error);
@@ -193,7 +214,10 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         }
     }
 
-    /** Colors the word's cells and adds it to the found list, both in the word's own color. */
+    /**
+     * Tô màu các ô của từ và thêm từ vào danh sách đã tìm, cả hai cùng một màu riêng của từ
+     * đó.
+     */
     private void addFoundWord(String word, List<Integer> path) {
         int number = found.size();
         found.add(word);
@@ -207,13 +231,17 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         chip.setTextColor(text);
         chip.setChipBackgroundColor(ColorStateList.valueOf(background));
         chip.setChipStrokeWidth(0);
-        // Tap a word to show it on the board again (another word may have covered its cells)
+        // Chạm vào một từ để tô lại nó trên bảng (từ khác có thể đã tô đè lên các ô của nó)
         chip.setOnClickListener(v -> {
             for (int cell : path) grid.setCellColor(cell, background, text);
         });
-        foundWordsGroup.addView(chip, 0);   // newest word first
+        foundWordsGroup.addView(chip, 0);   // từ mới nhất đứng đầu
     }
 
+    /**
+     * Kết thúc ván (hết giờ): khóa bảng, hiện số từ tìm được và tổng điểm, rồi hiện nút
+     * "Chơi lại".
+     */
     private void endGame() {
         gameOver = true;
         stopTimer();
@@ -226,9 +254,12 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         updateStatus();
     }
 
-    // ===================== Score =====================
+    // ===================== Điểm =====================
 
-    /** Longer words are worth more: 3-4 letters = 1, 5 = 2, 6 = 3, 7 = 5, 8+ = 11. */
+    /**
+     * Điểm của một từ, từ càng dài càng nhiều điểm: 3-4 chữ = 1, 5 = 2, 6 = 3, 7 = 5, từ 8
+     * chữ trở lên = 11.
+     */
     private int points(String word) {
         int length = word.length();
         if (length <= 4) return 1;
@@ -238,45 +269,53 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         return 11;
     }
 
+    /** Tổng điểm của tất cả các từ đã tìm. */
     private int score() {
         int total = 0;
         for (String word : found) total += points(word);
         return total;
     }
 
-    // ===================== Word colors =====================
+    // ===================== Màu của từ =====================
 
-    /*
-     * Every found word gets its own hue. Moving 137.5 degrees around the color wheel
-     * each time (the "golden angle") keeps words that are found one after another
-     * clearly different. The cell and the word in the list use the same two colors:
-     * a soft background and a strong text color of the same hue.
+    /**
+     * Màu (hue) của từ thứ number. Mỗi từ tìm được có một màu riêng: mỗi lần xoay 137.5 độ
+     * trên vòng màu (góc vàng), nên các từ tìm liên tiếp có màu khác hẳn nhau. Ô và từ trong
+     * danh sách dùng chung hai màu: nền nhạt và chữ đậm cùng một hue.
      */
     private float wordHue(int number) {
         return (number * 137.5f) % 360f;
     }
 
+    /** Màu nền (nhạt) cho từ thứ number, chỉnh theo giao diện sáng hoặc tối. */
     private int wordBackground(int number) {
         if (isDarkMode()) return Color.HSVToColor(new float[]{wordHue(number), 0.55f, 0.35f});
         return Color.HSVToColor(new float[]{wordHue(number), 0.30f, 1.0f});
     }
 
+    /** Màu chữ (đậm) cho từ thứ number, chỉnh theo giao diện sáng hoặc tối. */
     private int wordText(int number) {
         if (isDarkMode()) return Color.HSVToColor(new float[]{wordHue(number), 0.35f, 1.0f});
         return Color.HSVToColor(new float[]{wordHue(number), 0.90f, 0.50f});
     }
 
+    /** Trả về true nếu điện thoại đang dùng giao diện tối. */
     private boolean isDarkMode() {
         int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         return night == Configuration.UI_MODE_NIGHT_YES;
     }
 
-    // ===================== Timed mode =====================
+    // ===================== Chế độ Tính giờ =====================
 
+    /** Thời gian của một ván Tính giờ, tính bằng mili giây. */
     private long fullTime() {
         return getResources().getInteger(R.integer.boggle_round_seconds) * 1000L;
     }
 
+    /**
+     * Bắt đầu đếm ngược thời gian còn lại: cập nhật dòng trạng thái mỗi lần đếm và kết thúc
+     * ván khi hết giờ.
+     */
     private void startTimer() {
         timer = Utils.startTimer(timeLeftMs, msLeft -> {
             timeLeftMs = msLeft;
@@ -287,24 +326,27 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         });
     }
 
+    /** Dừng bộ đếm giờ (nếu đang chạy). */
     private void stopTimer() {
         Utils.stopTimer(timer);
         timer = null;
     }
 
-    // ===================== Daily save =====================
+    // ===================== Lưu ván Hằng ngày =====================
 
+    /** Đọc các từ đã tìm được trong ván Hằng ngày hôm nay (rỗng nếu hôm nay chưa chơi). */
     private List<String> loadDailyFound() {
         return Utils.loadDaily(this, "boggle", "daily_found");
     }
 
+    /** Lưu các từ đã tìm được trong ván Hằng ngày hôm nay. */
     private void saveDailyFound() {
-        Utils.saveDaily(this, "boggle", seed, "daily_found", found);   // the daily seed is today's date
+        Utils.saveDaily(this, "boggle", seed, "daily_found", found);   // seed của ván Hằng ngày chính là ngày hôm nay
     }
 
-    // ===================== UI =====================
+    // ===================== Giao diện =====================
 
-    /** Status line, e.g. "Timed · 12/340 words · 25 pts · 2:35". */
+    /** Cập nhật dòng trạng thái, ví dụ "Timed · 12/340 words · 25 pts · 2:35". */
     private void updateStatus() {
         String details = loading ? null
                 : found.size() + "/" + allWords.size() + " words · " + score() + " pts";

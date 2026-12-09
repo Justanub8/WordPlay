@@ -6,9 +6,12 @@ import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
 
-/** Scramble mode picker: same four modes as Wordle. */
+/**
+ * Màn hình chọn chế độ chơi Scramble: Hằng ngày, Không giới hạn, Khó và Tính giờ (giống Wordle).
+ */
 public class ScramleMainScreen extends AppCompatActivity {
 
+    /** Chạy khi mở màn hình: nạp giao diện và gắn mỗi nút với một chế độ chơi. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -22,6 +25,10 @@ public class ScramleMainScreen extends AppCompatActivity {
         findViewById(R.id.btn_scramble_timed).setOnClickListener(v -> play("timed"));
     }
 
+    /**
+     * Mở màn hình chơi với chế độ đã chọn ("daily", "unlimited", "hardmode" hoặc "timed"),
+     * gửi kèm chế độ qua Intent với khóa "gamemode".
+     */
     private void play(String mode) {
         Intent intent = new Intent(this, ScrambleGamePlay.class);
         intent.putExtra("gamemode", mode);
