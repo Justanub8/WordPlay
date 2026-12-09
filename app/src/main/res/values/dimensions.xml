@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Dimensions follow Material Design 3 guidance:
+    - 4dp base grid for spacing, 48dp minimum touch target
+    - text sizes use the M3 type scale in sp, so they follow the user's font-size setting
+    Phone values (smallest width under 600dp). Tablet overrides are in values-sw600dp/dimensions.xml.
+-->
+<resources>
+    <!-- ============ Spacing (4dp grid) ============ -->
+    <dimen name="space_none">0dp</dimen>
+    <dimen name="space_xxs">2dp</dimen>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">12dp</dimen>
+    <dimen name="space_lg">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="space_xxl">32dp</dimen>
+    <dimen name="space_xxxl">48dp</dimen>
+    <dimen name="space_huge">64dp</dimen>
+
+    <!-- ============ Layout ============ -->
+    <dimen name="screen_margin_horizontal">16dp</dimen>
+    <dimen name="screen_margin_vertical">16dp</dimen>
+    <dimen name="content_max_width">480dp</dimen>
+    <dimen name="list_item_padding_horizontal">16dp</dimen>
+    <dimen name="list_item_padding_vertical">12dp</dimen>
+    <dimen name="list_item_height_one_line">56dp</dimen>
+    <dimen name="list_item_height_two_line">72dp</dimen>
+    <dimen name="list_item_height_three_line">88dp</dimen>
+    <dimen name="divider_thickness">1dp</dimen>
+
+    <!-- ============ Touch targets ============ -->
+    <dimen name="touch_target_min">48dp</dimen>
+
+    <!-- ============ Corner radius (M3 shape scale) ============ -->
+    <dimen name="corner_none">0dp</dimen>
+    <dimen name="corner_extra_small">4dp</dimen>
+    <dimen name="corner_small">8dp</dimen>
+    <dimen name="corner_medium">12dp</dimen>
+    <dimen name="corner_large">16dp</dimen>
+    <dimen name="corner_extra_large">28dp</dimen>
+    <dimen name="corner_full">999dp</dimen>
+
+    <!-- ============ Elevation (M3 levels) ============ -->
+    <dimen name="elevation_level0">0dp</dimen>
+    <dimen name="elevation_level1">1dp</dimen>
+    <dimen name="elevation_level2">3dp</dimen>
+    <dimen name="elevation_level3">6dp</dimen>
+    <dimen name="elevation_level4">8dp</dimen>
+    <dimen name="elevation_level5">12dp</dimen>
+
+    <!-- ============ Stroke ============ -->
+    <dimen name="stroke_thin">1dp</dimen>
+    <dimen name="stroke_medium">2dp</dimen>
+    <dimen name="stroke_thick">3dp</dimen>
+
+    <!-- ============ Text sizes (M3 type scale) ============ -->
+    <dimen name="text_display_large">57sp</dimen>
+    <dimen name="text_display_medium">45sp</dimen>
+    <dimen name="text_display_small">36sp</dimen>
+    <dimen name="text_headline_large">32sp</dimen>
+    <dimen name="text_headline_medium">28sp</dimen>
+    <dimen name="text_headline_small">24sp</dimen>
+    <dimen name="text_title_large">22sp</dimen>
+    <dimen name="text_title_medium">16sp</dimen>
+    <dimen name="text_title_small">14sp</dimen>
+    <dimen name="text_body_large">16sp</dimen>
+    <dimen name="text_body_medium">14sp</dimen>
+    <dimen name="text_body_small">12sp</dimen>
+    <dimen name="text_label_large">14sp</dimen>
+    <dimen name="text_label_medium">12sp</dimen>
+    <dimen name="text_label_small">11sp</dimen>
+
+    <!-- ============ Icons ============ -->
+    <dimen name="icon_small">16dp</dimen>
+    <dimen name="icon_medium">24dp</dimen>
+    <dimen name="icon_large">32dp</dimen>
+    <dimen name="icon_xlarge">48dp</dimen>
+
+    <!-- ============ App bar and navigation ============ -->
+    <dimen name="toolbar_height">64dp</dimen>
+    <dimen name="bottom_nav_height">80dp</dimen>
+
+    <!-- ============ Buttons ============ -->
+    <dimen name="button_height">40dp</dimen>
+    <dimen name="button_height_large">56dp</dimen>
+    <dimen name="button_min_width">64dp</dimen>
+    <dimen name="button_padding_horizontal">24dp</dimen>
+    <dimen name="button_icon_padding">8dp</dimen>
+    <dimen name="fab_size">56dp</dimen>
+    <dimen name="fab_size_small">40dp</dimen>
+    <dimen name="fab_size_large">96dp</dimen>
+
+    <!-- ============ Cards ============ -->
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="card_spacing">12dp</dimen>
+    <dimen name="card_corner_radius">12dp</dimen>
+    <dimen name="card_elevation">1dp</dimen>
+    <dimen name="card_stroke_width">1dp</dimen>
+
+    <!-- ============ Main menu: game mode cards ============ -->
+    <dimen name="mode_card_height">96dp</dimen>
+    <dimen name="mode_card_icon_size">48dp</dimen>
+    <dimen name="mode_card_corner_radius">16dp</dimen>
+    <dimen name="mode_card_spacing">12dp</dimen>
+    <dimen name="mode_grid_gap_half">6dp</dimen>
+    <dimen name="mode_grid_card_min_height">152dp</dimen>
+
+    <!-- ============ Dialogs and bottom sheets ============ -->
+    <dimen name="dialog_padding">24dp</dimen>
+    <dimen name="dialog_corner_radius">28dp</dimen>
+    <dimen name="dialog_min_width">280dp</dimen>
+    <dimen name="dialog_max_width">560dp</dimen>
+    <dimen name="bottom_sheet_corner_radius">28dp</dimen>
+    <dimen name="bottom_sheet_drag_handle_width">32dp</dimen>
+    <dimen name="bottom_sheet_drag_handle_height">4dp</dimen>
+
+    <!-- ============ Game HUD (score, timer, progress) ============ -->
+    <dimen name="hud_height">56dp</dimen>
+    <dimen name="hud_padding">12dp</dimen>
+    <dimen name="progress_bar_height">8dp</dimen>
+    <dimen name="progress_bar_corner">4dp</dimen>
+    <dimen name="timer_ring_size">48dp</dimen>
+    <dimen name="timer_ring_stroke">4dp</dimen>
+    <dimen name="text_score">24sp</dimen>
+    <dimen name="text_timer">20sp</dimen>
+
+    <!-- ============ Wordle: guess grid (5 tiles fit a 360dp-wide phone) ============ -->
+    <dimen name="wordle_tile_size">56dp</dimen>
+    <dimen name="wordle_tile_gap">6dp</dimen>
+    <dimen name="wordle_tile_gap_half">3dp</dimen>
+    <dimen name="wordle_tile_corner">4dp</dimen>
+    <dimen name="wordle_tile_stroke">2dp</dimen>
+    <dimen name="text_wordle_tile">30sp</dimen>
+
+    <!-- ============ On-screen keyboard (10 keys per row fit 360dp) ============ -->
+    <dimen name="key_height">56dp</dimen>
+    <dimen name="key_min_width">30dp</dimen>
+    <dimen name="key_wide_min_width">48dp</dimen>
+    <dimen name="key_gap">6dp</dimen>
+    <dimen name="key_row_gap">8dp</dimen>
+    <dimen name="key_corner">6dp</dimen>
+    <dimen name="keyboard_padding_horizontal">8dp</dimen>
+    <dimen name="keyboard_padding_vertical">8dp</dimen>
+    <dimen name="text_key">18sp</dimen>
+    <dimen name="text_key_action">12sp</dimen>
+
+    <!-- ============ Scramble: letter chips ============ -->
+    <dimen name="scramble_chip_size">52dp</dimen>
+    <dimen name="scramble_chip_gap">8dp</dimen>
+    <dimen name="scramble_chip_corner">12dp</dimen>
+    <dimen name="scramble_answer_slot_size">44dp</dimen>
+    <dimen name="scramble_answer_slot_gap">6dp</dimen>
+    <dimen name="text_scramble_chip">26sp</dimen>
+    <dimen name="text_scramble_slot">22sp</dimen>
+
+    <!-- ============ Boggle: 4x4 dice grid ============ -->
+    <dimen name="boggle_board_padding">12dp</dimen>
+    <dimen name="boggle_board_corner">20dp</dimen>
+    <dimen name="boggle_die_size">68dp</dimen>
+    <dimen name="boggle_die_gap">8dp</dimen>
+    <dimen name="boggle_die_corner">12dp</dimen>
+    <dimen name="boggle_path_stroke">10dp</dimen>
+    <dimen name="text_boggle_die">32sp</dimen>
+    <dimen name="text_boggle_word_list">16sp</dimen>
+
+    <!-- ============ Crossword grid ============ -->
+    <dimen name="crossword_cell_size">36dp</dimen>
+    <dimen name="crossword_cell_stroke">1dp</dimen>
+    <dimen name="crossword_cell_active_stroke">2dp</dimen>
+    <dimen name="crossword_number_padding">2dp</dimen>
+    <dimen name="text_crossword_cell">20sp</dimen>
+    <dimen name="text_crossword_number">9sp</dimen>
+    <dimen name="text_crossword_clue">16sp</dimen>
+    <dimen name="crossword_clue_bar_height">56dp</dimen>
+</resources>

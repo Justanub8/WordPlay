@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wordle tile: absent state -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/tile_absent" />
+    <stroke
+        android:width="@dimen/wordle_tile_stroke"
+        android:color="@color/tile_absent" />
+    <corners android:radius="@dimen/wordle_tile_corner" />
+</shape>

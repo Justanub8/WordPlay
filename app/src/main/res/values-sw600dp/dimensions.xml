@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tablet overrides (smallest width 600dp and up). Values not listed here use values/dimensions.xml. -->
+<resources>
+    <dimen name="screen_margin_horizontal">24dp</dimen>
+    <dimen name="screen_margin_vertical">24dp</dimen>
+    <dimen name="content_max_width">640dp</dimen>
+
+    <dimen name="mode_card_height">120dp</dimen>
+    <dimen name="mode_card_icon_size">64dp</dimen>
+    <dimen name="mode_grid_card_min_height">200dp</dimen>
+
+    <dimen name="wordle_tile_size">68dp</dimen>
+    <dimen name="wordle_tile_gap">8dp</dimen>
+    <dimen name="wordle_tile_gap_half">4dp</dimen>
+    <dimen name="text_wordle_tile">36sp</dimen>
+
+    <dimen name="key_height">64dp</dimen>
+    <dimen name="key_min_width">44dp</dimen>
+    <dimen name="key_wide_min_width">72dp</dimen>
+    <dimen name="key_gap">8dp</dimen>
+    <dimen name="text_key">22sp</dimen>
+    <dimen name="text_key_action">14sp</dimen>
+
+    <dimen name="scramble_chip_size">64dp</dimen>
+    <dimen name="scramble_answer_slot_size">56dp</dimen>
+    <dimen name="text_scramble_chip">32sp</dimen>
+    <dimen name="text_scramble_slot">28sp</dimen>
+
+    <dimen name="boggle_die_size">96dp</dimen>
+    <dimen name="boggle_die_gap">12dp</dimen>
+    <dimen name="text_boggle_die">44sp</dimen>
+
+    <dimen name="crossword_cell_size">52dp</dimen>
+    <dimen name="text_crossword_cell">28sp</dimen>
+    <dimen name="text_crossword_number">11sp</dimen>
+</resources>

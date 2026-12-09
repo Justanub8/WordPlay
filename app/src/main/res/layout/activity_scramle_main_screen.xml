@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/md_background"
+    tools:context=".ScramleMainScreen">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_margin_horizontal"
+            android:paddingTop="@dimen/space_xxl"
+            android:paddingEnd="@dimen/screen_margin_horizontal"
+            android:paddingBottom="@dimen/screen_margin_vertical">
+
+            <!-- ============ Title ============ -->
+            <TextView
+                android:id="@+id/scramble_main_screen_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:fontFamily="@font/nunito_extrabold"
+                android:gravity="center"
+                android:text="S C R A M B L E"
+                android:textColor="@color/md_on_background"
+                android:textSize="@dimen/text_headline_medium" />
+
+
+            <!-- ============ Game mode: Wordle ============ -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btn_scramble_daily"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xxl"
+                android:clickable="true"
+                android:focusable="true"
+                android:minHeight="@dimen/mode_card_height"
+                app:cardBackgroundColor="@color/mode_wordle_container"
+                app:cardCornerRadius="@dimen/mode_card_corner_radius"
+                app:cardElevation="@dimen/elevation_level0"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/card_padding">
+
+                    <TextView
+                        android:layout_width="@dimen/mode_card_icon_size"
+                        android:layout_height="@dimen/mode_card_icon_size"
+                        android:background="@drawable/bg_letter_tile"
+                        android:backgroundTint="@color/mode_wordle"
+                        android:fontFamily="@font/nunito_extrabold"
+                        android:gravity="center"
+                        android:text="D"
+                        android:textColor="@color/on_mode"
+                        android:textSize="@dimen/text_headline_small" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_lg"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/nunito"
+                            android:text="Daily Puzzle"
+                            android:textColor="@color/on_mode_container"
+                            android:textSize="@dimen/text_title_large"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_xxs"
+                            android:fontFamily="@font/nunito"
+                            android:text="Same 10 words for everyone today"
+                            android:textColor="@color/on_mode_container"
+                            android:textSize="@dimen/text_body_medium" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/nunito"
+                        android:text="›"
+                        android:textColor="@color/mode_wordle"
+                        android:textSize="@dimen/text_headline_medium"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ============ Game mode: Scramble ============ -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btn_scramble_unlimited"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mode_card_spacing"
+                android:clickable="true"
+                android:focusable="true"
+                android:minHeight="@dimen/mode_card_height"
+                app:cardBackgroundColor="@color/mode_scramble_container"
+                app:cardCornerRadius="@dimen/mode_card_corner_radius"
+                app:cardElevation="@dimen/elevation_level0"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/card_padding">
+
+                    <TextView
+                        android:layout_width="@dimen/mode_card_icon_size"
+                        android:layout_height="@dimen/mode_card_icon_size"
+                        android:background="@drawable/bg_letter_tile"
+                        android:backgroundTint="@color/mode_scramble"
+                        android:fontFamily="@font/nunito_extrabold"
+                        android:gravity="center"
+                        android:text="U"
+                        android:textColor="@color/on_mode"
+                        android:textSize="@dimen/text_headline_small" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_lg"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/nunito"
+                            android:text="Unlimited"
+                            android:textColor="@color/on_mode_container"
+                            android:textSize="@dimen/text_title_large"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_xxs"
+                            android:fontFamily="@font/nunito"
+                            android:text="New puzzle any time, no timer"
+                            android:textColor="@color/on_mode_container"
+                            android:textSize="@dimen/text_body_medium" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/nunito"
+                        android:text="›"
+                        android:textColor="@color/mode_scramble"
+                        android:textSize="@dimen/text_headline_medium"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ============ Game mode: Crossword ============ -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btn_scramble_hard_mode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mode_card_spacing"
+                android:clickable="true"
+                android:focusable="true"
+                android:minHeight="@dimen/mode_card_height"
+                app:cardBackgroundColor="@color/mode_crossword_container"
+                app:cardCornerRadius="@dimen/mode_card_corner_radius"
+                app:cardElevation="@dimen/elevation_level0"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/card_padding">
+
+                    <TextView
+                        android:layout_width="@dimen/mode_card_icon_size"
+                        android:layout_height="@dimen/mode_card_icon_size"
+                        android:background="@drawable/bg_letter_tile"
+                        android:backgroundTint="@color/mode_crossword"
+                        android:fontFamily="@font/nunito_extrabold"
+                        android:gravity="center"
+                        android:text="H"
+                        android:textColor="@color/on_mode"
+                        android:textSize="@dimen/text_headline_small" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_lg"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/nunito"
+                            android:text="Hard Mode"
+                            android:textColor="@color/on_mode_container"
+                            android:textSize="@dimen/text_title_large"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_xxs"
+                            android:fontFamily="@font/nunito"
+                            android:text="Only 5+ letter words"
+                            android:textColor="@color/on_mode_container"
+                            android:textSize="@dimen/text_body_medium" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/nunito"
+                        android:text="›"
+                        android:textColor="@color/mode_crossword"
+                        android:textSize="@dimen/text_headline_medium"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ============ Game mode: Boggle ============ -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btn_scramble_timed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mode_card_spacing"
+                android:clickable="true"
+                android:focusable="true"
+                android:minHeight="@dimen/mode_card_height"
+                app:cardBackgroundColor="@color/mode_boggle_container"
+                app:cardCornerRadius="@dimen/mode_card_corner_radius"
+                app:cardElevation="@dimen/elevation_level0"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/card_padding">
+
+                    <TextView
+                        android:layout_width="@dimen/mode_card_icon_size"
+                        android:layout_height="@dimen/mode_card_icon_size"
+                        android:background="@drawable/bg_letter_tile"
+                        android:backgroundTint="@color/mode_boggle"
+                        android:fontFamily="@font/nunito_extrabold"
+                        android:gravity="center"
+                        android:text="T"
+                        android:textColor="@color/on_mode"
+                        android:textSize="@dimen/text_headline_small" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_lg"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/nunito"
+                            android:text="Timed"
+                            android:textColor="@color/on_mode_container"
+                            android:textSize="@dimen/text_title_large"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_xxs"
+                            android:fontFamily="@font/nunito"
+                            android:text="Find all 10 words before time runs out"
+                            android:textColor="@color/on_mode_container"
+                            android:textSize="@dimen/text_body_medium" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/nunito"
+                        android:text="›"
+                        android:textColor="@color/mode_boggle"
+                        android:textSize="@dimen/text_headline_medium"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Pushes Settings to the bottom on tall screens -->
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:minHeight="@dimen/space_xl" />
+
+            <!-- ============ Settings ============ -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnScrambleSetting"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_large"
+                android:fontFamily="@font/nunito"
+                android:text="Game mode settings"
+                android:textColor="@color/md_primary"
+                android:textSize="@dimen/text_label_large"
+                android:textStyle="bold"
+                app:cornerRadius="@dimen/corner_full"
+                app:strokeColor="@color/md_outline"
+                app:strokeWidth="@dimen/stroke_thin" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Game rules and animation timings. Read in Java with getResources().getInteger(R.integer.xxx). -->
+<resources>
+    <!-- ============ Wordle ============ -->
+    <integer name="wordle_word_length">5</integer>
+    <integer name="wordle_max_guesses">6</integer>
+    <integer name="wordle_timed_seconds">120</integer>
+
+    <!-- ============ Scramble ============ -->
+    <integer name="scramble_min_word_length">4</integer>
+    <integer name="scramble_max_word_length">10</integer>
+    <integer name="scramble_round_seconds">180</integer>
+    <integer name="scramble_points_per_letter">10</integer>
+
+    <!-- ============ Boggle ============ -->
+    <integer name="boggle_grid_size">10</integer>
+    <integer name="boggle_min_word_length">3</integer>
+    <integer name="boggle_round_seconds">180</integer>
+
+    <!-- ============ Crossword ============ -->
+    <integer name="crossword_mini_grid_size">5</integer>
+    <integer name="crossword_grid_size">9</integer>
+
+    <!-- ============ Timer thresholds (seconds left) ============ -->
+    <integer name="timer_warning_seconds">20</integer>
+    <integer name="timer_critical_seconds">10</integer>
+
+    <!-- ============ Animation durations (ms) ============ -->
+    <integer name="anim_duration_short">150</integer>
+    <integer name="anim_duration_medium">300</integer>
+    <integer name="anim_duration_long">500</integer>
+    <integer name="anim_tile_pop">100</integer>
+    <integer name="anim_tile_flip">350</integer>
+    <integer name="anim_tile_flip_stagger">250</integer>
+    <integer name="anim_shake">400</integer>
+    <integer name="anim_win_bounce_stagger">100</integer>
+    <integer name="toast_display_ms">1500</integer>
+</resources>

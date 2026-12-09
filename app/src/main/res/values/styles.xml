@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="btnGameMode">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:text">Sample</item>
+    </style>
+
+    <!-- Wordle board tile. Each tile in the layout sets only its id, row and column. -->
+    <style name="TileSet">
+        <item name="android:layout_width">@dimen/wordle_tile_size</item>
+        <item name="android:layout_height">@dimen/wordle_tile_size</item>
+        <item name="android:layout_margin">@dimen/wordle_tile_gap_half</item>
+        <item name="android:background">@drawable/bg_wordle_tile_empty</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/tile_text</item>
+        <item name="android:textSize">@dimen/text_wordle_tile</item>
+    </style>
+</resources>

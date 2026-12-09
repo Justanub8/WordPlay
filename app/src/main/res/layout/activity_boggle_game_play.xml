@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/md_background"
+    tools:context=".BoggleGamePlay">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/boggle_scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_margin_horizontal"
+            android:paddingTop="@dimen/space_xl"
+            android:paddingEnd="@dimen/screen_margin_horizontal"
+            android:paddingBottom="@dimen/screen_margin_vertical">
+
+            <!-- ============ Title ============ -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:fontFamily="@font/nunito_extrabold"
+                android:gravity="center"
+                android:text="B O G G L E"
+                android:textColor="@color/md_on_background"
+                android:textSize="@dimen/text_headline_medium" />
+
+            <!-- Mode, words found, score, and the countdown in Timed mode -->
+            <TextView
+                android:id="@+id/boggle_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:fontFamily="@font/nunito"
+                android:gravity="center"
+                android:textColor="@color/md_on_surface_variant"
+                android:textSize="@dimen/text_title_medium"
+                android:textStyle="bold"
+                tools:text="Daily · 12/340 words · 25 pts" />
+
+            <!-- Letters chosen while dragging -->
+            <TextView
+                android:id="@+id/boggle_current_word"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:fontFamily="@font/nunito_extrabold"
+                android:gravity="center"
+                android:minHeight="@dimen/touch_target_min"
+                android:textColor="@color/md_primary"
+                android:textSize="@dimen/text_headline_small"
+                tools:text="BOARD" />
+
+            <!-- ============ Board: 10 x 10 letters, drawn by BoggleGridView ============ -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/md_surface_container_low"
+                app:cardCornerRadius="@dimen/mode_card_corner_radius"
+                app:cardElevation="@dimen/elevation_level0"
+                app:contentPadding="@dimen/space_sm"
+                app:strokeWidth="0dp">
+
+                <com.example.baitaplon.BoggleGridView
+                    android:id="@+id/boggle_grid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Feedback for the last word, and the result when time runs out -->
+            <TextView
+                android:id="@+id/boggle_message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:fontFamily="@font/nunito"
+                android:gravity="center"
+                android:minHeight="@dimen/touch_target_min"
+                android:textColor="@color/md_on_background"
+                android:textSize="@dimen/text_body_large"
+                android:textStyle="bold"
+                tools:text="Drag across the letters to make words" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_boggle_play_again"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_large"
+                android:backgroundTint="@color/mode_boggle"
+                android:fontFamily="@font/nunito"
+                android:text="New board"
+                android:textColor="@color/on_mode"
+                android:textSize="@dimen/text_label_large"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:cornerRadius="@dimen/corner_full" />
+
+            <!-- ============ Words found (newest first, same color as on the board) ============ -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:fontFamily="@font/nunito"
+                android:text="Words found"
+                android:textColor="@color/md_on_background"
+                android:textSize="@dimen/text_title_medium"
+                android:textStyle="bold" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/boggle_found_words"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/md_background"
+    tools:context=".ScrambleGamePlay">
+
+    <!-- Words and bonus list scroll; the message, typed word and keyboard stay at the bottom -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scramble_scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toTopOf="@id/scramble_message"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_margin_horizontal"
+            android:paddingTop="@dimen/space_xl"
+            android:paddingEnd="@dimen/screen_margin_horizontal"
+            android:paddingBottom="@dimen/space_md">
+
+            <!-- ============ Title ============ -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:fontFamily="@font/nunito_extrabold"
+                android:gravity="center"
+                android:text="S C R A M B L E"
+                android:textColor="@color/md_on_background"
+                android:textSize="@dimen/text_headline_medium" />
+
+            <!-- Mode, words found, score, and the countdown in Timed mode -->
+            <TextView
+                android:id="@+id/scramble_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:fontFamily="@font/nunito"
+                android:gravity="center"
+                android:textColor="@color/md_on_surface_variant"
+                android:textSize="@dimen/text_title_medium"
+                android:textStyle="bold"
+                tools:text="Daily · 3/10 words · 120 pts" />
+
+            <!-- ============ Hidden words: one row of tiles each, filled in from Java ============ -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                app:cardBackgroundColor="@color/md_surface_container_low"
+                app:cardCornerRadius="@dimen/mode_card_corner_radius"
+                app:cardElevation="@dimen/elevation_level0"
+                app:contentPadding="@dimen/space_sm"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:id="@+id/scramble_targets"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:orientation="vertical" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_scramble_play_again"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_large"
+                android:layout_marginTop="@dimen/space_md"
+                android:backgroundTint="@color/mode_scramble"
+                android:fontFamily="@font/nunito"
+                android:text="New puzzle"
+                android:textColor="@color/on_mode"
+                android:textSize="@dimen/text_label_large"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:cornerRadius="@dimen/corner_full" />
+
+            <!-- ============ Bonus words (newest first) ============ -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:fontFamily="@font/nunito"
+                android:text="Bonus words"
+                android:textColor="@color/md_on_background"
+                android:textSize="@dimen/text_title_medium"
+                android:textStyle="bold" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/scramble_bonus_words"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Feedback for the last word, and the result at the end. Always on screen. -->
+    <TextView
+        android:id="@+id/scramble_message"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito"
+        android:gravity="center"
+        android:paddingStart="@dimen/screen_margin_horizontal"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingEnd="@dimen/screen_margin_horizontal"
+        android:textColor="@color/md_on_background"
+        android:textSize="@dimen/text_body_large"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@id/scramble_typed"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:text="Tap letters to spell the hidden words" />
+
+    <!-- The word being typed, just above the keyboard -->
+    <LinearLayout
+        android:id="@+id/scramble_typed"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:minHeight="44dp"
+        android:orientation="horizontal"
+        android:paddingTop="@dimen/space_xs"
+        app:layout_constraintBottom_toTopOf="@id/scramble_keyboard"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- ============ Letter keyboard, built in Java (QWERTY rows, staggered) ============ -->
+    <LinearLayout
+        android:id="@+id/scramble_keyboard"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/keyboard_padding_horizontal"
+        android:paddingTop="@dimen/keyboard_padding_vertical"
+        android:paddingEnd="@dimen/keyboard_padding_horizontal"
+        android:paddingBottom="@dimen/keyboard_padding_vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

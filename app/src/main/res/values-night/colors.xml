@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark-mode overrides for values/colors.xml (same names). Colors not listed here use the light value. -->
+<resources>
+    <!-- ============ Material 3 color roles (dark) ============ -->
+    <color name="md_primary">#FFC7BFFF</color>
+    <color name="md_on_primary">#FF2A1A9E</color>
+    <color name="md_primary_container">#FF4332C2</color>
+    <color name="md_on_primary_container">#FFE5DEFF</color>
+
+    <color name="md_secondary">#FFFFB2BC</color>
+    <color name="md_on_secondary">#FF660027</color>
+    <color name="md_secondary_container">#FF8F2A3E</color>
+    <color name="md_on_secondary_container">#FFFFD9DE</color>
+
+    <color name="md_tertiary">#FF7DD8CB</color>
+    <color name="md_on_tertiary">#FF003731</color>
+    <color name="md_tertiary_container">#FF005048</color>
+    <color name="md_on_tertiary_container">#FFB2F1E8</color>
+
+    <color name="md_error">#FFFFB4AB</color>
+    <color name="md_on_error">#FF690005</color>
+    <color name="md_error_container">#FF93000A</color>
+    <color name="md_on_error_container">#FFFFDAD6</color>
+
+    <color name="md_background">#FF13131B</color>
+    <color name="md_on_background">#FFE4E1EC</color>
+    <color name="md_surface">#FF13131B</color>
+    <color name="md_on_surface">#FFE4E1EC</color>
+    <color name="md_surface_variant">#FF47464F</color>
+    <color name="md_on_surface_variant">#FFC8C5D0</color>
+
+    <color name="md_surface_container_lowest">#FF0E0E16</color>
+    <color name="md_surface_container_low">#FF1B1B23</color>
+    <color name="md_surface_container">#FF1F1F27</color>
+    <color name="md_surface_container_high">#FF2A2932</color>
+    <color name="md_surface_container_highest">#FF35343D</color>
+
+    <color name="md_outline">#FF918F9A</color>
+    <color name="md_outline_variant">#FF47464F</color>
+
+    <color name="md_inverse_surface">#FFE4E1EC</color>
+    <color name="md_inverse_on_surface">#FF303038</color>
+    <color name="md_inverse_primary">#FF5B4BDB</color>
+
+    <!-- ============ Semantic feedback ============ -->
+    <color name="success">#FF5CC98A</color>
+    <color name="on_success">#FF00391C</color>
+    <color name="warning">#FFF2BE55</color>
+    <color name="on_warning">#FF2B1A00</color>
+    <color name="info">#FF8AB4FF</color>
+    <color name="on_info">#FF002F6B</color>
+
+    <!-- ============ Game: letter tiles ============ -->
+    <color name="tile_background">#FF13131B</color>
+    <color name="tile_border_empty">#FF3A3942</color>
+    <color name="tile_border_filled">#FF6E6C78</color>
+    <color name="tile_text">#FFF3EFF7</color>
+
+    <color name="tile_correct">#FF4CB782</color>
+    <color name="tile_present">#FFD8A93B</color>
+    <color name="tile_absent">#FF3F3E48</color>
+
+    <!-- ============ Game: on-screen keyboard ============ -->
+    <color name="key_background">#FF4A4955</color>
+    <color name="key_background_pressed">#FF5E5D6A</color>
+    <color name="key_text">#FFF3EFF7</color>
+    <color name="key_action_background">#FF7B6CF0</color>
+
+    <!-- ============ Game: Boggle ============ -->
+    <color name="boggle_board">#FF2A1A9E</color>
+    <color name="boggle_die">#FF2A2932</color>
+    <color name="boggle_die_text">#FFF3EFF7</color>
+    <color name="boggle_die_selected">#FFE0B44A</color>
+    <color name="boggle_path">#B3FFB2BC</color>
+
+    <!-- ============ Game: Crossword ============ -->
+    <color name="crossword_cell">#FF1F1F27</color>
+    <color name="crossword_cell_blocked">#FF000000</color>
+    <color name="crossword_cell_border">#FF6E6C78</color>
+    <color name="crossword_cell_text">#FFF3EFF7</color>
+    <color name="crossword_cell_number">#FFC8C5D0</color>
+    <color name="crossword_word_highlight">#FF3A3270</color>
+    <color name="crossword_cell_active">#FFB8892A</color>
+    <color name="crossword_cell_wrong">#FF93000A</color>
+
+    <!-- ============ Game: Scramble ============ -->
+    <color name="scramble_chip">#FF2A2932</color>
+    <color name="scramble_chip_border">#FF47464F</color>
+    <color name="scramble_chip_text">#FFF3EFF7</color>
+    <color name="scramble_chip_used">#FF1F1F27</color>
+    <color name="scramble_chip_used_text">#FF5E5D6A</color>
+
+    <!-- ============ Game mode accents ============ -->
+    <color name="mode_wordle">#FF5CC98A</color>
+    <color name="mode_wordle_container">#FF1D4A31</color>
+    <color name="mode_scramble">#FFFFA562</color>
+    <color name="mode_scramble_container">#FF5C3010</color>
+    <color name="mode_crossword">#FF7FA2FF</color>
+    <color name="mode_crossword_container">#FF1E3470</color>
+    <color name="mode_boggle">#FFFF7FA8</color>
+    <color name="mode_boggle_container">#FF661A39</color>
+    <color name="on_mode">#FF13131B</color>
+    <color name="on_mode_container">#FFF3EFF7</color>
+
+    <!-- ============ HUD ============ -->
+    <color name="timer_normal">#FFC7BFFF</color>
+    <color name="timer_warning">#FFF2BE55</color>
+    <color name="timer_critical">#FFFFB4AB</color>
+    <color name="progress_track">#FF35343D</color>
+</resources>
