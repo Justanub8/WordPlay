@@ -21,4 +21,61 @@
         <item name="android:textColor">@color/tile_text</item>
         <item name="android:textSize">@dimen/text_wordle_tile</item>
     </style>
+
+    <!-- ============ Settings screen (activity_settings.xml) ============ -->
+
+    <!-- Section heading above each card, e.g. "WORDLE". Set android:textColor per section. -->
+    <style name="SettingsSectionTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/space_xl</item>
+        <item name="android:layout_marginBottom">@dimen/space_sm</item>
+        <item name="android:paddingStart">@dimen/space_xs</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:textColor">@color/md_primary</item>
+        <item name="android:textSize">@dimen/text_label_large</item>
+    </style>
+
+    <!-- The rounded card that holds one section's rows. -->
+    <style name="SettingsCard" parent="Widget.Material3.CardView.Filled">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="cardBackgroundColor">@color/md_surface_container_low</item>
+        <item name="cardCornerRadius">@dimen/card_corner_radius</item>
+        <item name="cardElevation">@dimen/elevation_level0</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <!-- Main text of a row, e.g. "Vibration". -->
+    <style name="SettingsRowTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/nunito_bold</item>
+        <item name="android:textColor">@color/md_on_surface</item>
+        <item name="android:textSize">@dimen/text_title_medium</item>
+    </style>
+
+    <!-- Smaller grey text under a row title. -->
+    <style name="SettingsRowSubtitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/space_xxs</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:textColor">@color/md_on_surface_variant</item>
+        <item name="android:textSize">@dimen/text_body_medium</item>
+    </style>
+
+    <!-- One choice inside a MaterialButtonToggleGroup (all choices share the row equally). -->
+    <style name="SettingsOptionButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">@dimen/touch_target_min</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">@dimen/space_xs</item>
+        <item name="android:paddingEnd">@dimen/space_xs</item>
+        <item name="android:fontFamily">@font/nunito_bold</item>
+        <item name="android:textSize">@dimen/text_label_large</item>
+    </style>
 </resources>
