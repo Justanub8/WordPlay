@@ -357,7 +357,7 @@ public class WordleGamePlay extends AppCompatActivity {
 
     /** Thời gian của một ván Tính giờ, tính bằng mili giây. */
     private long fullTime() {
-        return getResources().getInteger(R.integer.wordle_timed_seconds) * 1000L;
+        return AppSettings.wordleSeconds(this) * 1000L;
     }
 
     /**
@@ -532,7 +532,11 @@ public class WordleGamePlay extends AppCompatActivity {
     private void reject(String reason) {
         int row = guesses.size();
         float d = getResources().getDisplayMetrics().density;
-        for (int c = 0; c < cols; c++) {
+        if (AppSettings.vibrationOn(this)) {
+            findViewById(R.id.main).performHapticFeedback(android.view.HapticFeedbackConstants.REJECT);
+        }
+        boolean animate = AppSettings.animationsOn(this);
+        for (int c = 0; animate && c < cols; c++) {
             ObjectAnimator shake = ObjectAnimator.ofFloat(tiles[row][c], View.TRANSLATION_X,
                     0, -10 * d, 10 * d, -6 * d, 6 * d, 0);
             shake.setDuration(getResources().getInteger(R.integer.anim_shake));
@@ -548,6 +552,11 @@ public class WordleGamePlay extends AppCompatActivity {
     private void flipRow(int row, String result, Runnable onDone) {
         int flip = getResources().getInteger(R.integer.anim_tile_flip);
         int delay = getResources().getInteger(R.integer.anim_tile_flip_stagger);
+        if (!AppSettings.animationsOn(this)) {
+            for (int c = 0; c < cols; c++) colorTile(row, c, result.charAt(c));
+            onDone.run();
+            return;
+        }
         for (int c = 0; c < cols; c++) {
             final int col = c;
             final TextView tile = tiles[row][col];

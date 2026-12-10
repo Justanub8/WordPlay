@@ -80,7 +80,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         if (mode == null) mode = "daily";
 
         size = getResources().getInteger(R.integer.boggle_grid_size);
-        minLength = mode.equals("hardmode") ? 5 : getResources().getInteger(R.integer.boggle_min_word_length);
+        minLength = mode.equals("hardmode") ? 5 : AppSettings.boggleMinLetters(this);
 
         grid = findViewById(R.id.boggle_grid);
         statusText = findViewById(R.id.boggle_status);
@@ -309,7 +309,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
 
     /** Thời gian của một ván Tính giờ, tính bằng mili giây. */
     private long fullTime() {
-        return getResources().getInteger(R.integer.boggle_round_seconds) * 1000L;
+        return AppSettings.boggleSeconds(this) * 1000L;
     }
 
     /**

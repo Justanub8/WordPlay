@@ -94,7 +94,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
 
         mode = getIntent().getStringExtra("gamemode");
         if (mode == null) mode = "daily";
-        minLength = mode.equals("hardmode") ? 5 : getResources().getInteger(R.integer.scramble_min_word_length);
+        minLength = mode.equals("hardmode") ? 5 : AppSettings.scrambleMinLetters(this);
         maxLength = getResources().getInteger(R.integer.scramble_max_word_length);
 
         statusText = findViewById(R.id.scramble_status);
@@ -464,7 +464,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
 
     /** Thời gian của một ván Tính giờ, tính bằng mili giây. */
     private long fullTime() {
-        return getResources().getInteger(R.integer.scramble_round_seconds) * 1000L;
+        return AppSettings.scrambleSeconds(this) * 1000L;
     }
 
     /**

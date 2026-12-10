@@ -16,6 +16,7 @@ public class MainActivity extends AppCompatActivity {
     /** Chạy khi mở ứng dụng: nạp giao diện và gắn mỗi thẻ trò chơi với màn hình của nó. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        AppSettings.applyTheme(this);
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_main);
