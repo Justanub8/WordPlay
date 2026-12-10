@@ -410,7 +410,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
                 if (keyGone[i]) continue;
                 keyGone[i] = true;
                 key.setEnabled(false);
-                if (animate) {
+                if (animate && AppSettings.animationsOn(this)) {
                     key.animate().alpha(0f).setDuration(200)
                             .withEndAction(() -> key.setVisibility(View.INVISIBLE)).start();
                 } else {

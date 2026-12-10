@@ -5,6 +5,145 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/md_background"
     tools:context=".CrosswordMainScreen">
 
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_margin_horizontal"
+            android:paddingTop="@dimen/space_xxl"
+            android:paddingEnd="@dimen/screen_margin_horizontal"
+            android:paddingBottom="@dimen/screen_margin_vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:fontFamily="@font/nunito_extrabold"
+                android:gravity="center"
+                android:text="C R O S S W O R D"
+                android:textColor="@color/md_on_background"
+                android:textSize="@dimen/text_headline_medium" />
+
+            <TextView
+                android:id="@+id/crossword_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:fontFamily="@font/nunito"
+                android:gravity="center"
+                android:textColor="@color/md_on_surface_variant"
+                android:textSize="@dimen/text_title_medium"
+                android:textStyle="bold"
+                tools:text="Mini · 0 / 21 filled" />
+
+            <!-- Current clue: tap to switch between across and down -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                app:cardBackgroundColor="@color/md_primary_container"
+                app:cardCornerRadius="@dimen/mode_card_corner_radius"
+                app:cardElevation="@dimen/elevation_level0"
+                app:strokeWidth="0dp">
+
+                <TextView
+                    android:id="@+id/crossword_clue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/nunito"
+                    android:gravity="center"
+                    android:minHeight="56dp"
+                    android:padding="12dp"
+                    android:textColor="@color/md_on_primary_container"
+                    android:textSize="@dimen/text_title_medium"
+                    android:textStyle="bold"
+                    tools:text="1 Across: Keen and enthusiastic" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/space_xl"
+                app:cardBackgroundColor="@color/md_surface_container_low"
+                app:cardCornerRadius="@dimen/mode_card_corner_radius"
+                app:cardElevation="@dimen/elevation_level0"
+                app:contentPadding="@dimen/space_sm"
+                app:strokeWidth="0dp">
+
+                <GridLayout
+                    android:id="@+id/crossword_grid"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:columnCount="5"
+                    android:rowCount="5" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/crossword_message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:fontFamily="@font/nunito"
+                android:gravity="center"
+                android:minHeight="24dp"
+                android:textColor="@color/md_on_surface_variant"
+                android:textSize="@dimen/text_title_medium"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/crossword_keyboard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:orientation="vertical" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_crossword_check"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Check" />
+
+                <Button
+                    android:id="@+id/btn_crossword_reveal"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="Reveal letter" />
+
+                <Button
+                    android:id="@+id/btn_crossword_new"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="New puzzle" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>
