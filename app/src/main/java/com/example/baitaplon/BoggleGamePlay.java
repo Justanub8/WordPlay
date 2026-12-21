@@ -55,6 +55,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
     private ArrayList<String> wordsToRestore = new ArrayList<>();
     private boolean loading;
     private boolean gameOver;
+    private boolean scoreSent;          // đã gửi điểm của ván này lên bảng xếp hạng
 
     // Chế độ Tính giờ
     private CountDownTimer timer;
@@ -90,9 +91,13 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         foundWordsGroup = findViewById(R.id.boggle_found_words);
 
         grid.setListener(this);
-        btnPlayAgain.setOnClickListener(v -> startGame(new Random().nextLong(), new ArrayList<>(), fullTime()));
+        btnPlayAgain.setOnClickListener(v -> {
+            scoreSent = false;
+            startGame(new Random().nextLong(), new ArrayList<>(), fullTime());
+        });
 
         if (savedInstanceState != null) {
+            scoreSent = savedInstanceState.getBoolean("scoreSent");
             // Màn hình vừa xoay: dựng lại đúng bảng cũ từ seed của nó
             startGame(savedInstanceState.getLong("seed"),
                     savedInstanceState.getStringArrayList("found"),
@@ -114,6 +119,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         outState.putLong("seed", seed);
         outState.putStringArrayList("found", loading ? wordsToRestore : found);
         outState.putLong("timeLeft", timeLeftMs);
+        outState.putBoolean("scoreSent", scoreSent);
     }
 
     /** Chạy khi đóng màn hình: dừng bộ đếm giờ và luồng nền. */
@@ -250,6 +256,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
      */
     private void endGame(boolean timeUp) {
         gameOver = true;
+        reportScore(score());
         stopTimer();
         grid.setLocked(true);
         currentWordText.setText("");
@@ -369,4 +376,11 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         Utils.showStatus(statusText, mode, details, timeLeftMs);
     }
 
+
+    /** Gửi điểm lên bảng xếp hạng đúng một lần cho mỗi ván (cờ scoreSent được giữ lại khi xoay màn hình). */
+    private void reportScore(int points) {
+        if (scoreSent) return;
+        scoreSent = true;
+        ScoreReporter.report(this, "boggle", mode, points);
+    }
 }

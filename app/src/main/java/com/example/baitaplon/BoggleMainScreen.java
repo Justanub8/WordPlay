@@ -21,6 +21,10 @@ public class BoggleMainScreen extends AppCompatActivity {
         findViewById(R.id.btn_boggle_unlimited).setOnClickListener(v -> play("unlimited"));
         findViewById(R.id.btn_boggle_hard_mode).setOnClickListener(v -> play("hardmode"));
         findViewById(R.id.btn_boggle_timed).setOnClickListener(v -> play("timed"));
+
+        // Bảng xếp hạng của trò này
+        findViewById(R.id.btn_leaderboard).setOnClickListener(v ->
+                startActivity(new Intent(BoggleMainScreen.this, LeaderboardActivity.class).putExtra("game", "boggle")));
     }
 
     /**

@@ -7,11 +7,13 @@ import android.view.View;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
 
-import com.google.android.material.button.MaterialButton;
+import com.google.android.material.imageview.ShapeableImageView;
 import com.google.android.material.card.MaterialCardView;
 
-/** Màn hình đầu tiên của ứng dụng: chọn trò chơi (Wordle, Scramble, Boggle, Ô chữ) hoặc mở Cài đặt. */
+/** Màn hình đầu tiên của ứng dụng: chọn trò chơi (Wordle, Scramble, Boggle, Sudoku); ảnh đại diện góc trên bên phải mở Tài khoản và Cài đặt. */
 public class MainActivity extends AppCompatActivity {
+
+    private ShapeableImageView avatar;
 
     /** Chạy khi mở ứng dụng: nạp giao diện và gắn mỗi thẻ trò chơi với màn hình của nó. */
     @Override
@@ -25,7 +27,7 @@ public class MainActivity extends AppCompatActivity {
         MaterialCardView btnToScramle = findViewById(R.id.btn_game_mode_scramle);
         MaterialCardView btnToBoggle = findViewById(R.id.btn_game_mode_boggle);
         MaterialCardView btnToSudoku = findViewById(R.id.btn_game_mode_sudoku);
-        MaterialButton btnToSettings = findViewById(R.id.btnAppSetting);
+        avatar = findViewById(R.id.main_avatar);
 
         // Bấm thẻ Wordle: mở màn hình chọn chế độ Wordle
         btnToWordle.setOnClickListener(new View.OnClickListener() {
@@ -51,7 +53,7 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
-        // Bấm thẻ Ô chữ: mở màn hình Ô chữ
+        // Bấm thẻ Sudoku: mở màn hình chọn chế độ Sudoku
         btnToSudoku.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -59,13 +61,14 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
-        // Bấm nút Cài đặt: mở màn hình Cài đặt
-        btnToSettings.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, Settings.class);
-                startActivity(intent);
-            }
-        });
+        // Bấm ảnh đại diện: mở Tài khoản (từ đó vào được Cài đặt, đăng nhập, đăng xuất)
+        avatar.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, AccountActivity.class)));
+    }
+
+    /** Mỗi lần quay lại màn hình chính, cập nhật ảnh đại diện theo trạng thái đăng nhập. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AvatarLoader.load(this, avatar, SessionManager.avatar(this), SessionManager.username(this));
     }
 }

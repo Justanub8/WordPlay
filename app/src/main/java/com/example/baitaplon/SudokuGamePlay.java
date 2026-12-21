@@ -47,6 +47,7 @@ public class SudokuGamePlay extends AppCompatActivity {
     private int selRow, selCol;
     private boolean solved;
     private boolean gameOver;
+    private boolean scoreSent;          // đã gửi điểm của ván này lên bảng xếp hạng
 
     private TextView statusText, messageText;
     private MaterialButton btnPlayAgain;
@@ -79,11 +80,15 @@ public class SudokuGamePlay extends AppCompatActivity {
         buildKeyboard();
         findViewById(R.id.btn_sudoku_check).setOnClickListener(v -> check());
         findViewById(R.id.btn_sudoku_hint).setOnClickListener(v -> hint());
-        btnPlayAgain.setOnClickListener(v -> startPuzzle(new Random().nextLong(), null, fullTime()));
+        btnPlayAgain.setOnClickListener(v -> {
+            scoreSent = false;
+            startPuzzle(new Random().nextLong(), null, fullTime());
+        });
         // Chế độ Khó: không có nút trợ giúp
         if (mode.equals("hardmode")) findViewById(R.id.sudoku_help_buttons).setVisibility(View.GONE);
 
         if (savedInstanceState != null) {
+            scoreSent = savedInstanceState.getBoolean("scoreSent");
             // Màn hình vừa xoay: chơi tiếp ván cũ
             startPuzzle(savedInstanceState.getLong("seed"), savedInstanceState.getStringArray("entries"),
                     savedInstanceState.getLong("timeLeft"));
@@ -106,6 +111,7 @@ public class SudokuGamePlay extends AppCompatActivity {
         out.putInt("selRow", selRow);
         out.putInt("selCol", selCol);
         out.putLong("timeLeft", timeLeftMs);
+        out.putBoolean("scoreSent", scoreSent);
     }
 
     /** Khi thoát thì dừng bộ đếm thời gian, nếu không nó sẽ tiếp tục chạy ngầm. */
@@ -323,6 +329,7 @@ public class SudokuGamePlay extends AppCompatActivity {
     private void win() {
         solved = true;
         gameOver = true;
+        reportScore(countBlank() * 10);   // 10 điểm cho mỗi ô trống đã giải
         stopTimer();
         String message = "Solved! 🎉";
         if (mode.equals("daily")) {
@@ -455,5 +462,12 @@ public class SudokuGamePlay extends AppCompatActivity {
         d.setCornerRadius(getResources().getDimension(R.dimen.wordle_tile_corner));
         if (strokePx > 0) d.setStroke(strokePx, strokeColor);
         return d;
+    }
+
+    /** Gửi điểm lên bảng xếp hạng đúng một lần cho mỗi ván (cờ scoreSent được giữ lại khi xoay màn hình). */
+    private void reportScore(int points) {
+        if (scoreSent) return;
+        scoreSent = true;
+        ScoreReporter.report(this, "sudoku", mode, points);
     }
 }

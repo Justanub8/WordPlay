@@ -56,6 +56,7 @@ public class WordleGamePlay extends AppCompatActivity {
     private final ArrayList<String> guesses = new ArrayList<>();
     private String answer;
     private boolean gameOver;
+    private boolean scoreSent;          // đã gửi điểm của ván này lên bảng xếp hạng
     private boolean revealing;       // true khi một hàng đang lật; bỏ qua chữ gõ vào
 
     // Chế độ Khó: các gợi ý đã có phải được dùng lại
@@ -106,11 +107,15 @@ public class WordleGamePlay extends AppCompatActivity {
         setupInput();
 
         findViewById(R.id.wordle_board_card).setOnClickListener(v -> showKeyboard());//set up onClick để mở keyboard cho GridLayout
-        btnPlayAgain.setOnClickListener(v -> startGame(randomWord(), new ArrayList<>(), fullTime()));//set up onClick để chơi lại
+        btnPlayAgain.setOnClickListener(v -> {
+            scoreSent = false;
+            startGame(randomWord(), new ArrayList<>(), fullTime());
+        });//set up onClick để chơi lại
 
         //Lấy ra dữ liệu được lưu của màn chơi hiện tại được lưu vào quan onSaveInstanceState()
         if (savedInstanceState != null) {
             // Màn hình vừa xoay: chơi tiếp ván cũ
+            scoreSent = savedInstanceState.getBoolean("scoreSent");
             startGame(savedInstanceState.getString("answer"),
                     savedInstanceState.getStringArrayList("guesses"),
                     savedInstanceState.getLong("timeLeft"));
@@ -131,6 +136,7 @@ public class WordleGamePlay extends AppCompatActivity {
         outState.putString("answer", answer);
         outState.putStringArrayList("guesses", guesses);
         outState.putLong("timeLeft", timeLeftMs);
+        outState.putBoolean("scoreSent", scoreSent);
     }
 
     /**
@@ -272,6 +278,7 @@ public class WordleGamePlay extends AppCompatActivity {
         gameOver = true;
         stopTimer();
         hideKeyboard();
+        if (won) reportScore((rows + 1 - guesses.size()) * 100);   // đoán càng sớm điểm càng cao
 
         String message;
         if (won) {
@@ -575,5 +582,12 @@ public class WordleGamePlay extends AppCompatActivity {
                     })
                     .start();
         }
+    }
+
+    /** Gửi điểm lên bảng xếp hạng đúng một lần cho mỗi ván (cờ scoreSent được giữ lại khi xoay màn hình). */
+    private void reportScore(int points) {
+        if (scoreSent) return;
+        scoreSent = true;
+        ScoreReporter.report(this, "wordle", mode, points);
     }
 }

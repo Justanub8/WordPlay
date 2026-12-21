@@ -86,6 +86,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
     private final int[] needed = new int[26];          // số lần mỗi chữ có trong n chữ đã chọn
     private boolean loading;
     private boolean gameOver;
+    private boolean scoreSent;          // đã gửi điểm của ván này lên bảng xếp hạng
 
     // Chế độ Tính giờ
     private CountDownTimer timer;
@@ -121,11 +122,14 @@ public class ScrambleGamePlay extends AppCompatActivity {
 
         buildTypedTiles();
         buildKeyboard();
-        btnPlayAgain.setOnClickListener(v -> startGame(new Random().nextLong(),
-                new ArrayList<>(), new ArrayList<>(), fullTime()));
+        btnPlayAgain.setOnClickListener(v -> {
+            scoreSent = false;
+            startGame(new Random().nextLong(), new ArrayList<>(), new ArrayList<>(), fullTime());
+        });
 
         if (savedInstanceState != null) {
             // Màn hình vừa xoay: dựng lại đúng bộ từ cũ từ seed
+            scoreSent = savedInstanceState.getBoolean("scoreSent");
             startGame(savedInstanceState.getLong("seed"),
                     savedInstanceState.getStringArrayList("solved"),
                     savedInstanceState.getStringArrayList("bonus"),
@@ -148,6 +152,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         outState.putStringArrayList("solved", solvedAsList());
         outState.putStringArrayList("bonus", bonus);
         outState.putLong("timeLeft", timeLeftMs);
+        outState.putBoolean("scoreSent", scoreSent);
     }
 
     /** Chạy khi đóng màn hình: dừng bộ đếm giờ và luồng nền. */
@@ -401,6 +406,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
      */
     private void endGame(boolean timeUp) {
         gameOver = true;
+        reportScore(score());
         stopTimer();
         typed.setLength(0);
         updateTyped();
@@ -740,4 +746,11 @@ public class ScrambleGamePlay extends AppCompatActivity {
         Utils.showStatus(statusText, mode, details, timeLeftMs);
     }
 
+
+    /** Gửi điểm lên bảng xếp hạng đúng một lần cho mỗi ván (cờ scoreSent được giữ lại khi xoay màn hình). */
+    private void reportScore(int points) {
+        if (scoreSent) return;
+        scoreSent = true;
+        ScoreReporter.report(this, "scramble", mode, points);
+    }
 }

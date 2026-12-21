@@ -85,12 +85,20 @@
                 app:modeTitle="Timed"
                 app:modeSubtitle="Find as many words as you can in 3 minutes" />
 
-            <!-- Pushes Settings to the bottom on tall screens -->
-            <Space
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_leaderboard"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:minHeight="@dimen/space_xl" />
+                android:layout_height="@dimen/button_height_large"
+                android:layout_marginTop="@dimen/space_md"
+                android:fontFamily="@font/nunito"
+                android:text="Leaderboard"
+                android:textColor="@color/md_primary"
+                android:textSize="@dimen/text_label_large"
+                android:textStyle="bold"
+                app:cornerRadius="@dimen/corner_full"
+                app:strokeColor="@color/md_outline"
+                app:strokeWidth="@dimen/stroke_thin" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

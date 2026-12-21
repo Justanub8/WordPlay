@@ -78,4 +78,21 @@
         <item name="android:fontFamily">@font/nunito_bold</item>
         <item name="android:textSize">@dimen/text_label_large</item>
     </style>
+
+    <!-- Ảnh đại diện hình tròn (dùng với ShapeableImageView) -->
+    <style name="ShapeAppearance.Wordplay.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- Một dòng "Tên trò: điểm" trong thẻ điểm cao nhất ở màn hình Tài khoản -->
+    <style name="AccountStatRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingTop">@dimen/space_sm</item>
+        <item name="android:paddingBottom">@dimen/space_sm</item>
+        <item name="android:fontFamily">@font/nunito_semibold</item>
+        <item name="android:textColor">@color/md_on_surface</item>
+        <item name="android:textSize">@dimen/text_body_large</item>
+    </style>
 </resources>

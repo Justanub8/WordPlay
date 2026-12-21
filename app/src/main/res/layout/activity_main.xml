@@ -439,22 +439,24 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:minHeight="@dimen/space_xl" />
-
-            <!-- ============ Settings ============ -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAppSetting"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/button_height_large"
-                android:fontFamily="@font/nunito"
-                android:text="App settings"
-                android:textColor="@color/md_primary"
-                android:textSize="@dimen/text_label_large"
-                android:textStyle="bold"
-                app:cornerRadius="@dimen/corner_full"
-                app:strokeColor="@color/md_outline"
-                app:strokeWidth="@dimen/stroke_thin" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <!-- Ảnh đại diện góc trên bên phải: bấm vào để mở Tài khoản và Cài đặt -->
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/main_avatar"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginTop="@dimen/space_md"
+        android:layout_marginEnd="@dimen/space_lg"
+        android:background="@color/md_surface_container_high"
+        android:contentDescription="Account and settings"
+        android:padding="1dp"
+        android:scaleType="centerCrop"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Wordplay.Circle"
+        app:strokeColor="@color/md_outline_variant"
+        app:strokeWidth="1dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

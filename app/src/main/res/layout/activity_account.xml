@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thông tin tài khoản: ảnh đại diện, tên, điểm cao nhất từng trò, lối vào Cài đặt, đăng nhập/đăng xuất. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/md_background">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="@dimen/content_max_width">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_margin_horizontal"
+            android:paddingTop="@dimen/space_xxl"
+            android:paddingEnd="@dimen/screen_margin_horizontal"
+            android:paddingBottom="@dimen/space_xxl">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:fontFamily="@font/nunito_extrabold"
+                android:gravity="center"
+                android:text="A C C O U N T"
+                android:textColor="@color/md_on_background"
+                android:textSize="@dimen/text_headline_medium" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/account_avatar"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/space_xl"
+                android:contentDescription="Avatar"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Wordplay.Circle" />
+
+            <TextView
+                android:id="@+id/account_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:fontFamily="@font/nunito_extrabold"
+                android:gravity="center"
+                android:text="Guest"
+                android:textColor="@color/md_on_background"
+                android:textSize="@dimen/text_title_large" />
+
+            <TextView
+                android:id="@+id/account_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:fontFamily="@font/nunito"
+                android:gravity="center"
+                android:text="Log in to save your scores online"
+                android:textColor="@color/md_on_surface_variant"
+                android:textSize="@dimen/text_body_medium" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/account_change_avatar"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:fontFamily="@font/nunito"
+                android:text="Change photo"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/account_settings"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_large"
+                android:layout_marginTop="@dimen/space_md"
+                android:fontFamily="@font/nunito"
+                android:text="Settings"
+                android:textColor="@color/md_primary"
+                android:textSize="@dimen/text_label_large"
+                android:textStyle="bold"
+                app:cornerRadius="@dimen/corner_full"
+                app:strokeColor="@color/md_outline"
+                app:strokeWidth="@dimen/stroke_thin" />
+
+            <!-- Điểm cao nhất của từng trò (chỉ hiện khi đã đăng nhập) -->
+            <LinearLayout
+                android:id="@+id/account_stats_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SettingsSectionTitle"
+                    android:text="Best scores" />
+
+                <com.google.android.material.card.MaterialCardView style="@style/SettingsCard">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/card_padding">
+
+                        <TextView
+                            android:id="@+id/account_stat_wordle"
+                            style="@style/AccountStatRow" />
+
+                        <TextView
+                            android:id="@+id/account_stat_scramble"
+                            style="@style/AccountStatRow" />
+
+                        <TextView
+                            android:id="@+id/account_stat_boggle"
+                            style="@style/AccountStatRow" />
+
+                        <TextView
+                            android:id="@+id/account_stat_sudoku"
+                            style="@style/AccountStatRow" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/account_primary"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_large"
+                android:layout_marginTop="@dimen/space_xl"
+                android:fontFamily="@font/nunito"
+                android:text="Log in / Register"
+                android:textSize="@dimen/text_label_large"
+                android:textStyle="bold"
+                app:cornerRadius="@dimen/corner_full" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -21,6 +21,10 @@ public class SudokuMainScreen extends AppCompatActivity {
         findViewById(R.id.btn_sudoku_unlimited).setOnClickListener(v -> play("unlimited"));
         findViewById(R.id.btn_sudoku_hard_mode).setOnClickListener(v -> play("hardmode"));
         findViewById(R.id.btn_sudoku_timed).setOnClickListener(v -> play("timed"));
+
+        // Bảng xếp hạng của trò này
+        findViewById(R.id.btn_leaderboard).setOnClickListener(v ->
+                startActivity(new Intent(SudokuMainScreen.this, LeaderboardActivity.class).putExtra("game", "sudoku")));
     }
 
     /**

@@ -61,5 +61,9 @@ public class WordleMainScreen extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+
+        // Bảng xếp hạng của trò này
+        findViewById(R.id.btn_leaderboard).setOnClickListener(v ->
+                startActivity(new Intent(WordleMainScreen.this, LeaderboardActivity.class).putExtra("game", "wordle")));
     }
 }
