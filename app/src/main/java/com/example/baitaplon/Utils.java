@@ -137,7 +137,6 @@ public class Utils {
                 if (word.length() >= minLength && word.length() <= maxLength) into.add(word);
             }
         } catch (IOException e) {
-            // bỏ qua lỗi; giữ lại những từ đã đọc được
         }
     }
 

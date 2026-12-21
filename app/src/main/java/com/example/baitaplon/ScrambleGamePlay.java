@@ -30,18 +30,34 @@ import java.util.concurrent.Executors;
 
 /**
  * Màn hình chơi Scramble.
- * 10 từ ngẫu nhiên được giấu đi. Tất cả chữ cái của chúng được gom chung, hiện dưới dạng bàn
- * phím: mỗi chữ một phím, góc phím có số cho biết còn bao nhiêu chữ đó. Bấm các chữ để ghép từ
- * rồi bấm ENTER:
- * - nếu là một từ giấu, hoặc một từ thật dùng đúng các chữ của một từ giấu (đảo chữ), thì từ đó
- *     điền vào ô của từ giấu và dùng hết các chữ của nó
- * - nếu là một từ thật khác thì là từ thưởng: được cộng điểm nhưng không dùng chữ nào
- * Một phím mờ đi hẳn khi không còn từ chưa giải nào cần chữ đó.
+ * Chọn ngẫu nhiên một từ gốc có n chữ (n = scramble_letter_count) trong các từ thông dụng, rồi
+ * tìm các từ con ghép được từ các chữ của nó (mỗi từ dùng một phần các chữ, các từ khác nhau
+ * có thể dùng lại cùng một chữ). Các từ con thông dụng là đáp án (giấu đi); các từ con khác trong
+ * từ điển chỉ là từ thưởng. Các chữ được hiện dưới dạng bàn phím: mỗi chữ một phím, phím xám khi
+ * đã dùng hết số chữ đó trong từ đang gõ. Bấm các chữ để ghép từ rồi bấm ENTER:
+ * - nếu là một đáp án chưa tìm thì điền vào ô của đáp án đó
+ * - nếu là từ thật khác ghép được từ các chữ đó thì là từ thưởng: được cộng điểm
+ * - nếu không phải từ thật thì báo không có trong danh sách từ
+ * Phím luôn hiện đủ 26 chữ; phím xám và không bấm được nếu chữ đó không có trong n chữ đã chọn,
+ * hoặc đã dùng hết trong từ đang gõ.
  * Các chế độ (nhận từ ScramleMainScreen): "daily", "unlimited", "hardmode", "timed".
  */
 public class ScrambleGamePlay extends AppCompatActivity {
 
-    private static final int WORD_COUNT = 10;
+    private static final int MIN_ANSWERS = 5;             // từ gốc phải có ít nhất ngần này đáp án
+    private static final int MAX_ANSWERS = 40;            // và không quá ngần này, để danh sách không quá dài
+    private static final int MAX_ROOT_ATTEMPTS = 300;     // số lần chọn lại từ gốc nếu chưa được
+
+    /** Một câu đố: n chữ cái đã chọn (đếm theo từng chữ A-Z) và các từ đáp án. */
+    private static final class Puzzle {
+        final int[] letters;
+        final List<String> words;
+
+        Puzzle(int[] letters, List<String> words) {
+            this.letters = letters;
+            this.words = words;
+        }
+    }
     private static final String[] KEY_ROWS = {"QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"};
 
     // Các view
@@ -55,8 +71,6 @@ public class ScrambleGamePlay extends AppCompatActivity {
     private TextView[][] targetTiles;
     private final TextView[] typedTiles = new TextView[10];   // từ dài nhất có 10 chữ
     private final FrameLayout[] keys = new FrameLayout[26];
-    private final TextView[] badges = new TextView[26];
-    private final boolean[] keyGone = new boolean[26];   // true khi phím đã mờ đi hẳn
 
     // Trạng thái ván chơi
     private String mode;
@@ -68,7 +82,8 @@ public class ScrambleGamePlay extends AppCompatActivity {
     private String[] solved = new String[0];            // solved[i] = từ đã gõ để giải từ giấu i, hoặc null
     private final ArrayList<String> bonus = new ArrayList<>();
     private final StringBuilder typed = new StringBuilder();
-    private final int[] needed = new int[26];           // số chữ còn cần cho các từ giấu chưa giải
+    private int[] letterCounts = new int[26];           // n chữ đã chọn của câu đố hiện tại
+    private final int[] needed = new int[26];          // số lần mỗi chữ có trong n chữ đã chọn
     private boolean loading;
     private boolean gameOver;
 
@@ -162,7 +177,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         targetsContainer.removeAllViews();
         Arrays.fill(needed, 0);
         updateTyped();
-        updateKeys(false);   // chưa cần chữ nào: ẩn mọi phím
+        updateKeys(false);   // chưa cần chữ nào: mọi phím xám
 
         btnPlayAgain.setVisibility(View.GONE);
         keyboard.setVisibility(View.VISIBLE);
@@ -173,10 +188,10 @@ public class ScrambleGamePlay extends AppCompatActivity {
         final List<String> restoreBonus = new ArrayList<>(oldBonus);
         background.execute(() -> {
             TreeSet<String> dict = BoggleBoard.getDictionary(getApplicationContext());
-            List<String> words = pickWords(dict, newSeed);
+            Puzzle puzzle = pickPuzzle(dict, newSeed);
             runOnUiThread(() -> {
                 if (isDestroyed() || newSeed != seed) return;   // màn hình đã đóng, hoặc đã yêu cầu một câu đố mới hơn
-                showPuzzle(dict, words, restoreSolved, restoreBonus);
+                showPuzzle(dict, puzzle, restoreSolved, restoreBonus);
             });
         });
     }
@@ -186,10 +201,11 @@ public class ScrambleGamePlay extends AppCompatActivity {
      * giấu, đếm các chữ còn cần và ẩn những phím không cần. Nếu ván Hằng ngày đã giải xong
      * từ trước thì kết thúc ngay.
      */
-    private void showPuzzle(TreeSet<String> dict, List<String> words,
+    private void showPuzzle(TreeSet<String> dict, Puzzle puzzle,
                             List<String> restoreSolved, List<String> restoreBonus) {
         dictionary = dict;
-        targets = words;
+        targets = puzzle.words;
+        letterCounts = puzzle.letters;
         solved = new String[targets.size()];
         for (int i = 0; i < restoreSolved.size() && i < solved.length; i++) {
             String word = restoreSolved.get(i);
@@ -201,12 +217,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         countNeededLetters();
         loading = false;
 
-        // Ban đầu hiện mọi phím, rồi ẩn ngay những phím không ai cần
-        Arrays.fill(keyGone, false);
-        for (FrameLayout key : keys) {
-            key.setAlpha(1f);
-            key.setVisibility(View.VISIBLE);
-        }
+        // Hiện đủ mọi phím, những chữ không có trong các từ giấu sẽ xám và không bấm được
         updateKeys(false);
 
         if (solvedCount() == targets.size()) {
@@ -224,21 +235,61 @@ public class ScrambleGamePlay extends AppCompatActivity {
     }
 
     /**
-     * Chọn WORD_COUNT từ ngẫu nhiên khác nhau theo seed, dài từ minLength đến maxLength chữ,
-     * sắp xếp từ ngắn đến dài.
+     * Tạo câu đố theo seed: chọn ngẫu nhiên một từ gốc (từ thông dụng có n chữ), rồi tìm các từ
+     * con ghép được từ các chữ của nó. Đáp án là các từ con THÔNG DỤNG (có trong
+     * scramble_common_words.txt), xếp từ ngắn đến dài; các từ con còn lại trong từ điển chỉ là
+     * từ thưởng (bonus). Để số đáp án vừa phải, chỉ nhận từ gốc có MIN_ANSWERS đến MAX_ANSWERS
+     * đáp án; nếu thử MAX_ROOT_ATTEMPTS từ gốc vẫn chưa được thì dùng từ gốc gần khoảng đó nhất.
      */
-    private List<String> pickWords(TreeSet<String> dict, long seed) {
-        List<String> pool = new ArrayList<>();
-        for (String word : dict) {
-            if (word.length() >= minLength && word.length() <= maxLength) pool.add(word);
+    private Puzzle pickPuzzle(TreeSet<String> dict, long seed) {
+        int rootLength = Math.min(getResources().getInteger(R.integer.scramble_letter_count), maxLength);
+
+        // Từ thông dụng (đáp án) và các từ gốc: từ thông dụng có đúng rootLength chữ
+        List<String> common = new ArrayList<>();
+        Utils.readWords(this, R.raw.scramble_common_words, minLength, rootLength, common);
+        common.removeIf(word -> !dict.contains(word));
+        List<String> roots = new ArrayList<>();
+        for (String word : common) {
+            if (word.length() == rootLength) roots.add(word);
         }
+        if (roots.isEmpty()) return new Puzzle(new int[26], new ArrayList<>());
+
         Random random = new Random(seed);
-        TreeSet<String> picked = new TreeSet<>(
-                Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()));
-        while (picked.size() < WORD_COUNT) {
-            picked.add(pool.get(random.nextInt(pool.size())));
+        int[] bestLetters = null;
+        List<String> bestAnswers = new ArrayList<>();
+        int bestDistance = Integer.MAX_VALUE;
+        for (int attempt = 0; attempt < MAX_ROOT_ATTEMPTS; attempt++) {
+            String root = roots.get(random.nextInt(roots.size()));
+            int[] letters = new int[26];
+            for (int i = 0; i < root.length(); i++) letters[root.charAt(i) - 'A']++;
+
+            // Từ con: từ thông dụng ghép được từ các chữ của từ gốc (từ gốc cũng là một đáp án)
+            List<String> answers = new ArrayList<>();
+            for (String word : common) {
+                if (canSpell(word, letters)) answers.add(word);
+            }
+            int distance = answers.size() < MIN_ANSWERS ? MIN_ANSWERS - answers.size()
+                    : Math.max(0, answers.size() - MAX_ANSWERS);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                bestLetters = letters;
+                bestAnswers = answers;
+            }
+            if (distance == 0) break;
         }
-        return new ArrayList<>(picked);
+
+        bestAnswers.sort(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()));
+        return new Puzzle(bestLetters, bestAnswers);
+    }
+
+    /** True nếu word ghép được từ các chữ trong letters (mỗi chữ dùng không quá số lần có). */
+    private static boolean canSpell(String word, int[] letters) {
+        int[] used = new int[26];
+        for (int i = 0; i < word.length(); i++) {
+            int index = word.charAt(i) - 'A';
+            if (index < 0 || index >= 26 || ++used[index] > letters[index]) return false;
+        }
+        return true;
     }
 
     // ===================== Nhập chữ =====================
@@ -291,7 +342,6 @@ public class ScrambleGamePlay extends AppCompatActivity {
             Utils.showMessage(messageText, word + " is already found", R.color.md_on_surface_variant);
         } else if (slot >= 0) {
             solved[slot] = word;
-            countNeededLetters();
             showTarget(slot);
             Utils.showMessage(messageText, "+" + points(word) + "  " + word, R.color.success);
         } else if (dictionary.contains(word)) {
@@ -303,7 +353,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
 
         typed.setLength(0);
         updateTyped();
-        updateKeys(true);   // các chữ không còn từ nào cần sẽ mờ đi ở đây
+        updateKeys(true);   // các chữ không còn từ nào cần sẽ xám đi ở đây
         if (mode.equals("daily")) saveDaily();
         updateStatus();
 
@@ -378,16 +428,12 @@ public class ScrambleGamePlay extends AppCompatActivity {
 
     // ===================== Chữ cái =====================
 
-    /** Đếm lại needed[chữ] = số lần chữ đó còn được dùng trong các từ giấu chưa giải. */
+    /** Đặt needed[chữ] = số lần chữ đó có trong n chữ đã chọn của câu đố. */
     private void countNeededLetters() {
-        Arrays.fill(needed, 0);
-        for (int i = 0; i < targets.size(); i++) {
-            if (solved[i] != null) continue;
-            for (char letter : targets.get(i).toCharArray()) needed[letter - 'A']++;
-        }
+        System.arraycopy(letterCounts, 0, needed, 0, 26);
     }
 
-    /** Số chữ letter còn bấm được: số chữ còn cần trừ đi số chữ đó đã có trong từ đang gõ. */
+    /** Số chữ letter còn bấm được: số chữ đó đã chọn trừ đi số chữ đó đã có trong từ đang gõ. */
     private int available(int letter) {
         int inTyped = 0;
         for (int i = 0; i < typed.length(); i++) {
@@ -398,33 +444,23 @@ public class ScrambleGamePlay extends AppCompatActivity {
 
     /**
      * Cập nhật mọi phím:
-     * - không còn từ chưa giải nào cần chữ đó -> mờ đi hẳn (INVISIBLE, để các phím khác
-     *     không bị xô lệch)
-     * - mọi chữ đó đều đang nằm trong từ đang gõ -> làm xám cho đến khi xóa bớt chữ
-     * - còn lại -> bình thường, số ở góc cho biết còn bao nhiêu chữ
+     * Luôn hiện đủ 26 phím theo bố cục QWERTY của bàn phím máy tính:
+     * - chữ đó không có trong n chữ đã chọn -> phím xám, không bấm được
+     * - mọi chữ đó đều đang nằm trong từ đang gõ -> phím xám cho đến khi xóa bớt chữ
+     * - còn lại -> bình thường
      */
     private void updateKeys(boolean animate) {
         for (int i = 0; i < 26; i++) {
             FrameLayout key = keys[i];
+            key.animate().cancel();
+            key.setVisibility(View.VISIBLE);
             if (loading || needed[i] == 0) {
-                if (keyGone[i]) continue;
-                keyGone[i] = true;
                 key.setEnabled(false);
-                if (animate && AppSettings.animationsOn(this)) {
-                    key.animate().alpha(0f).setDuration(200)
-                            .withEndAction(() -> key.setVisibility(View.INVISIBLE)).start();
-                } else {
-                    key.setAlpha(0f);
-                    key.setVisibility(View.INVISIBLE);
-                }
+                key.setAlpha(0.35f);
             } else {
                 int left = available(i);
-                keyGone[i] = false;
-                key.animate().cancel();
-                key.setVisibility(View.VISIBLE);
                 key.setEnabled(left > 0);
                 key.setAlpha(left > 0 ? 1f : 0.35f);
-                badges[i].setText(String.valueOf(Math.max(left, 0)));
             }
         }
     }
@@ -652,23 +688,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         key.addView(label, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
 
-        TextView badge = new TextView(this);
-        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9);
-        badge.setTextColor(getColor(R.color.md_on_primary));
-        badge.setGravity(Gravity.CENTER);
-        badge.setMinWidth(Utils.dp(this, 14));
-        badge.setPadding(Utils.dp(this, 3), 0, Utils.dp(this, 3), 0);
-        GradientDrawable badgeBackground = new GradientDrawable();
-        badgeBackground.setColor(getColor(R.color.md_primary));
-        badgeBackground.setCornerRadius(Utils.dp(this, 7));
-        badge.setBackground(badgeBackground);
-        FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, Utils.dp(this, 14), Gravity.TOP | Gravity.END);
-        badgeParams.setMargins(0, Utils.dp(this, 2), Utils.dp(this, 2), 0);
-        key.addView(badge, badgeParams);
-
         keys[letter - 'A'] = key;
-        badges[letter - 'A'] = badge;
         return key;
     }
 

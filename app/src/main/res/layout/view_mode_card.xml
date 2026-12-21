@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center_vertical"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="@dimen/card_padding">
+
+    <TextView
+        android:id="@+id/mode_letter"
+        android:layout_width="@dimen/mode_card_icon_size"
+        android:layout_height="@dimen/mode_card_icon_size"
+        android:background="@drawable/bg_letter_tile"
+        android:fontFamily="@font/nunito_extrabold"
+        android:gravity="center"
+        android:textColor="@color/on_mode"
+        android:textSize="@dimen/text_headline_small" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_lg"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/mode_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/nunito"
+            android:textColor="@color/on_mode_container"
+            android:textSize="@dimen/text_title_large"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/mode_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xxs"
+            android:fontFamily="@font/nunito"
+            android:textColor="@color/on_mode_container"
+            android:textSize="@dimen/text_body_medium" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/mode_arrow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nunito"
+        android:text="›"
+        android:textSize="@dimen/text_headline_medium"
+        android:textStyle="bold" />
+</LinearLayout>

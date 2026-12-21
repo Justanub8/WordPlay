@@ -272,9 +272,9 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Crossword -->
+                <!-- Sudoku -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/btn_game_mode_crossword"
+                    android:id="@+id/btn_game_mode_sudoku"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_row="1"
@@ -286,7 +286,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:minHeight="@dimen/mode_grid_card_min_height"
-                    app:cardBackgroundColor="@color/mode_crossword_container"
+                    app:cardBackgroundColor="@color/mode_sudoku_container"
                     app:cardCornerRadius="@dimen/mode_card_corner_radius"
                     app:cardElevation="@dimen/elevation_level0"
                     app:strokeWidth="0dp">
@@ -307,10 +307,10 @@
                                 android:layout_width="@dimen/mode_card_icon_size"
                                 android:layout_height="@dimen/mode_card_icon_size"
                                 android:background="@drawable/bg_letter_tile"
-                                android:backgroundTint="@color/mode_crossword"
+                                android:backgroundTint="@color/mode_sudoku"
                                 android:fontFamily="@font/nunito_extrabold"
                                 android:gravity="center"
-                                android:text="C"
+                                android:text="9"
                                 android:textColor="@color/on_mode"
                                 android:textSize="@dimen/text_headline_small" />
 
@@ -324,7 +324,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/nunito"
                                 android:text="›"
-                                android:textColor="@color/mode_crossword"
+                                android:textColor="@color/mode_sudoku"
                                 android:textSize="@dimen/text_headline_medium"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -336,7 +336,7 @@
                             android:fontFamily="@font/nunito"
                             android:maxLines="1"
                             android:ellipsize="end"
-                            android:text="Crossword"
+                            android:text="Sudoku"
                             android:textColor="@color/on_mode_container"
                             android:textSize="@dimen/text_title_large"
                             android:textStyle="bold" />
@@ -346,7 +346,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_xxs"
                             android:fontFamily="@font/nunito"
-                            android:text="Solve the clues to fill the grid"
+                            android:text="Fill the grid with digits 1-9"
                             android:textColor="@color/on_mode_container"
                             android:textSize="@dimen/text_body_medium" />
                     </LinearLayout>

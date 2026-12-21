@@ -73,15 +73,7 @@
     <color name="boggle_die_selected">#FFE0B44A</color>
     <color name="boggle_path">#B3FFB2BC</color>
 
-    <!-- ============ Game: Crossword ============ -->
-    <color name="crossword_cell">#FF1F1F27</color>
-    <color name="crossword_cell_blocked">#FF000000</color>
-    <color name="crossword_cell_border">#FF6E6C78</color>
-    <color name="crossword_cell_text">#FFF3EFF7</color>
-    <color name="crossword_cell_number">#FFC8C5D0</color>
-    <color name="crossword_word_highlight">#FF3A3270</color>
-    <color name="crossword_cell_active">#FFB8892A</color>
-    <color name="crossword_cell_wrong">#FF93000A</color>
+    <!-- ============ Game: Sudoku ============ -->
 
     <!-- ============ Game: Scramble ============ -->
     <color name="scramble_chip">#FF2A2932</color>
@@ -95,8 +87,8 @@
     <color name="mode_wordle_container">#FF1D4A31</color>
     <color name="mode_scramble">#FFFFA562</color>
     <color name="mode_scramble_container">#FF5C3010</color>
-    <color name="mode_crossword">#FF7FA2FF</color>
-    <color name="mode_crossword_container">#FF1E3470</color>
+    <color name="mode_sudoku">#FF7FA2FF</color>
+    <color name="mode_sudoku_container">#FF1E3470</color>
     <color name="mode_boggle">#FFFF7FA8</color>
     <color name="mode_boggle_container">#FF661A39</color>
     <color name="on_mode">#FF13131B</color>

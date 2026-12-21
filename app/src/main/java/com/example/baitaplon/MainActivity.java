@@ -24,7 +24,7 @@ public class MainActivity extends AppCompatActivity {
         MaterialCardView btnToWordle = findViewById(R.id.btn_game_mode_wordle);
         MaterialCardView btnToScramle = findViewById(R.id.btn_game_mode_scramle);
         MaterialCardView btnToBoggle = findViewById(R.id.btn_game_mode_boggle);
-        MaterialCardView btnToCrossword = findViewById(R.id.btn_game_mode_crossword);
+        MaterialCardView btnToSudoku = findViewById(R.id.btn_game_mode_sudoku);
         MaterialButton btnToSettings = findViewById(R.id.btnAppSetting);
 
         // Bấm thẻ Wordle: mở màn hình chọn chế độ Wordle
@@ -52,10 +52,10 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         // Bấm thẻ Ô chữ: mở màn hình Ô chữ
-        btnToCrossword.setOnClickListener(new View.OnClickListener() {
+        btnToSudoku.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, CrosswordMainScreen.class);
+                Intent intent = new Intent(MainActivity.this, SudokuMainScreen.class);
                 startActivity(intent);
             }
         });

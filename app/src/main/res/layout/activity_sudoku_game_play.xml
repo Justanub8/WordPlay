@@ -6,9 +6,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/md_background"
-    tools:context=".CrosswordMainScreen">
+    tools:context=".SudokuGamePlay">
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/sudoku_scroll"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:fillViewport="true"
@@ -27,18 +28,21 @@
             android:paddingEnd="@dimen/screen_margin_horizontal"
             android:paddingBottom="@dimen/screen_margin_vertical">
 
+            <!-- ============ Title ============ -->
             <TextView
+                android:id="@+id/sudoku_main_screen_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xl"
                 android:fontFamily="@font/nunito_extrabold"
                 android:gravity="center"
-                android:text="C R O S S W O R D"
+                android:text="S U D O K U"
                 android:textColor="@color/md_on_background"
                 android:textSize="@dimen/text_headline_medium" />
 
+            <!-- Mode name, cells filled, and the countdown in Timed mode -->
             <TextView
-                android:id="@+id/crossword_status"
+                android:id="@+id/sudoku_status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
@@ -47,103 +51,101 @@
                 android:textColor="@color/md_on_surface_variant"
                 android:textSize="@dimen/text_title_medium"
                 android:textStyle="bold"
-                tools:text="Mini · 0 / 21 filled" />
+                tools:text="Daily · 0/45 filled" />
 
-            <!-- Current clue: tap to switch between across and down -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xl"
-                app:cardBackgroundColor="@color/md_primary_container"
-                app:cardCornerRadius="@dimen/mode_card_corner_radius"
-                app:cardElevation="@dimen/elevation_level0"
-                app:strokeWidth="0dp">
 
-                <TextView
-                    android:id="@+id/crossword_clue"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/nunito"
-                    android:gravity="center"
-                    android:minHeight="56dp"
-                    android:padding="12dp"
-                    android:textColor="@color/md_on_primary_container"
-                    android:textSize="@dimen/text_title_medium"
-                    android:textStyle="bold"
-                    tools:text="1 Across: Keen and enthusiastic" />
-            </com.google.android.material.card.MaterialCardView>
-
+            <!-- ============ Board: 9 x 9 cells, filled in from Java ============ -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="@dimen/space_xl"
-                app:cardBackgroundColor="@color/md_surface_container_low"
+                app:cardBackgroundColor="@color/md_outline_variant"
                 app:cardCornerRadius="@dimen/mode_card_corner_radius"
                 app:cardElevation="@dimen/elevation_level0"
                 app:contentPadding="@dimen/space_sm"
                 app:strokeWidth="0dp">
 
                 <GridLayout
-                    android:id="@+id/crossword_grid"
+                    android:id="@+id/sudoku_grid"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:columnCount="5"
-                    android:rowCount="5" />
+                    android:columnCount="9"
+                    android:rowCount="9" />
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Hints while playing, and the result when the game ends -->
             <TextView
-                android:id="@+id/crossword_message"
+                android:id="@+id/sudoku_message"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
+                android:layout_marginTop="@dimen/space_lg"
                 android:fontFamily="@font/nunito"
                 android:gravity="center"
-                android:minHeight="24dp"
-                android:textColor="@color/md_on_surface_variant"
-                android:textSize="@dimen/text_title_medium"
-                android:textStyle="bold" />
+                android:minHeight="@dimen/touch_target_min"
+                android:textColor="@color/md_on_background"
+                android:textSize="@dimen/text_body_large"
+                android:textStyle="bold"
+                tools:text="Tap a cell, then pick a number" />
 
+            <!-- Letter keyboard, built in Java (same key style as Scramble) -->
             <LinearLayout
-                android:id="@+id/crossword_keyboard"
+                android:id="@+id/sudoku_keyboard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
                 android:orientation="vertical" />
 
+            <!-- Check / Reveal help buttons (hidden in Hard mode) -->
             <LinearLayout
+                android:id="@+id/sudoku_help_buttons"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md"
                 android:orientation="horizontal">
 
-                <Button
-                    android:id="@+id/btn_crossword_check"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_sudoku_check"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="@dimen/button_height_large"
                     android:layout_weight="1"
-                    android:text="Check" />
+                    android:backgroundTint="@color/mode_sudoku"
+                    android:fontFamily="@font/nunito"
+                    android:text="Check"
+                    android:textColor="@color/on_mode"
+                    android:textSize="@dimen/text_label_large"
+                    android:textStyle="bold"
+                    app:cornerRadius="@dimen/corner_full" />
 
-                <Button
-                    android:id="@+id/btn_crossword_reveal"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_sudoku_hint"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
+                    android:layout_height="@dimen/button_height_large"
+                    android:layout_marginStart="@dimen/space_sm"
                     android:layout_weight="1"
-                    android:text="Reveal letter" />
-
-                <Button
-                    android:id="@+id/btn_crossword_new"
-                    style="@style/Widget.Material3.Button"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:text="New puzzle" />
+                    android:backgroundTint="@color/mode_sudoku"
+                    android:fontFamily="@font/nunito"
+                    android:text="Hint"
+                    android:textColor="@color/on_mode"
+                    android:textSize="@dimen/text_label_large"
+                    android:textStyle="bold"
+                    app:cornerRadius="@dimen/corner_full" />
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_sudoku_play_again"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_large"
+                android:layout_marginTop="@dimen/space_sm"
+                android:backgroundTint="@color/mode_sudoku"
+                android:fontFamily="@font/nunito"
+                android:text="New puzzle"
+                android:textColor="@color/on_mode"
+                android:textSize="@dimen/text_label_large"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:cornerRadius="@dimen/corner_full" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

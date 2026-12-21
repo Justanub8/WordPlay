@@ -9,6 +9,7 @@
     <!-- ============ Scramble ============ -->
     <integer name="scramble_min_word_length">4</integer>
     <integer name="scramble_max_word_length">10</integer>
+    <integer name="scramble_letter_count">6</integer>
     <integer name="scramble_round_seconds">180</integer>
     <integer name="scramble_points_per_letter">10</integer>
 
@@ -17,9 +18,8 @@
     <integer name="boggle_min_word_length">3</integer>
     <integer name="boggle_round_seconds">180</integer>
 
-    <!-- ============ Crossword ============ -->
-    <integer name="crossword_mini_grid_size">5</integer>
-    <integer name="crossword_grid_size">9</integer>
+    <!-- ============ Sudoku ============ -->
+    <integer name="sudoku_timed_seconds">600</integer>
 
     <!-- ============ Timer thresholds (seconds left) ============ -->
     <integer name="timer_warning_seconds">20</integer>

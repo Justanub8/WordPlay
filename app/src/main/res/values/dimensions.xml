@@ -164,13 +164,5 @@
     <dimen name="text_boggle_die">32sp</dimen>
     <dimen name="text_boggle_word_list">16sp</dimen>
 
-    <!-- ============ Crossword grid ============ -->
-    <dimen name="crossword_cell_size">36dp</dimen>
-    <dimen name="crossword_cell_stroke">1dp</dimen>
-    <dimen name="crossword_cell_active_stroke">2dp</dimen>
-    <dimen name="crossword_number_padding">2dp</dimen>
-    <dimen name="text_crossword_cell">20sp</dimen>
-    <dimen name="text_crossword_number">9sp</dimen>
-    <dimen name="text_crossword_clue">16sp</dimen>
-    <dimen name="crossword_clue_bar_height">56dp</dimen>
+    <!-- ============ Sudoku grid ============ -->
 </resources>

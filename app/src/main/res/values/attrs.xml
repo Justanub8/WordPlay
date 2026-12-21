@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Thuộc tính của ModeCardView (thẻ chọn chế độ chơi dùng chung). -->
+    <declare-styleable name="ModeCardView">
+        <!-- Màu đậm: nền ô chữ cái và mũi tên. -->
+        <attr name="modeColor" format="color" />
+        <!-- Màu nhạt: nền của cả thẻ. -->
+        <attr name="modeContainerColor" format="color" />
+        <attr name="modeLetter" format="string" />
+        <attr name="modeTitle" format="string" />
+        <attr name="modeSubtitle" format="string" />
+    </declare-styleable>
+</resources>

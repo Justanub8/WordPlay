@@ -21,6 +21,7 @@ public final class AppSettings {
     public static final String SCRAMBLE_LETTER = "scramble_letter";
     public static final String BOGGLE_TIMED = "boggle_timed";
     public static final String BOGGLE_LETTER = "boggle_letter";
+    public static final String SUDOKU_TIMED = "sudoku_timed";
 
     public static SharedPreferences prefs(Context context) {
         return context.getApplicationContext().getSharedPreferences(FILE, Context.MODE_PRIVATE);
@@ -44,6 +45,10 @@ public final class AppSettings {
     }
     public static int boggleMinLetters(Context c) {
         return prefs(c).getInt(BOGGLE_LETTER, c.getResources().getInteger(R.integer.boggle_min_word_length));
+    }
+
+    public static int sudokuSeconds(Context c) {
+        return prefs(c).getInt(SUDOKU_TIMED, c.getResources().getInteger(R.integer.sudoku_timed_seconds));
     }
 
     /** Áp dụng giao diện sáng/tối/hệ thống đã lưu cho toàn ứng dụng. */

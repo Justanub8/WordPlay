@@ -24,7 +24,6 @@ public class WordleMainScreen extends AppCompatActivity {
         MaterialCardView btnWordleUnlimited = findViewById(R.id.btn_wordle_unlimited);
         MaterialCardView btnWordleHardMode = findViewById(R.id.btn_wordle_hard_mode);
         MaterialCardView btnWordleTimed = findViewById(R.id.btn_wordle_timed);
-        MaterialButton btnWordleSetting = findViewById(R.id.btnWordleSetting);
 
         // Hằng ngày: mọi người cùng đoán một từ trong ngày
         btnWordleDaily.setOnClickListener(new View.OnClickListener() {
@@ -60,12 +59,6 @@ public class WordleMainScreen extends AppCompatActivity {
                 Intent intent = new Intent(WordleMainScreen.this, WordleGamePlay.class);
                 intent.putExtra("gamemode", "timed");
                 startActivity(intent);
-            }
-        });
-        // Nút cài đặt Wordle: chưa làm gì
-        btnWordleSetting.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
             }
         });
     }

@@ -34,7 +34,7 @@ import java.util.concurrent.Executors;
  */
 public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.Listener {
 
-    private static final int MIN_WORDS_ON_BOARD = 20;
+    private static final int MIN_WORDS_ON_BOARD = 5;   // mỗi bảng có từ 5 đến BoggleBoard.MAX_WORDS (10) từ
 
     // Các view
     private BoggleGridView grid;
@@ -174,6 +174,10 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
             if (allWords.contains(word) && path != null && !found.contains(word)) addFoundWord(word, path);
         }
 
+        if (!allWords.isEmpty() && found.size() == allWords.size()) {
+            endGame(false);   // ván Hằng ngày đã tìm đủ từ từ trước trong hôm nay
+            return;
+        }
         Utils.showMessage(messageText, "Drag across the letters to make words", R.color.md_on_surface_variant);
         if (mode.equals("timed")) {
             startTimer();
@@ -211,6 +215,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
             Utils.showMessage(messageText, "+" + points(word) + "  " + word, R.color.success);
             if (mode.equals("daily")) saveDailyFound();
             updateStatus();
+            if (found.size() == allWords.size()) endGame(false);   // đã tìm đủ mọi từ trên bảng
         }
     }
 
@@ -239,18 +244,29 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
     }
 
     /**
-     * Kết thúc ván (hết giờ): khóa bảng, hiện số từ tìm được và tổng điểm, rồi hiện nút
-     * "Chơi lại".
+     * Kết thúc ván (hết giờ, hoặc đã tìm đủ mọi từ trên bảng): khóa bảng, hiện số từ tìm
+     * được và tổng điểm. Ván Hằng ngày đã tìm đủ từ thì hẹn quay lại ngày mai, các trường hợp
+     * khác hiện nút "Play again".
      */
-    private void endGame() {
+    private void endGame(boolean timeUp) {
         gameOver = true;
         stopTimer();
         grid.setLocked(true);
         currentWordText.setText("");
-        Utils.showMessage(messageText, "Time's up! You found " + found.size() + " of " + allWords.size()
-                + " words for " + score() + " points", R.color.md_error);
-        btnPlayAgain.setText("Play again");
-        btnPlayAgain.setVisibility(View.VISIBLE);
+        if (timeUp) {
+            Utils.showMessage(messageText, "Time's up! You found " + found.size() + " of " + allWords.size()
+                    + " words for " + score() + " points", R.color.md_error);
+        } else {
+            String message = "You found all " + allWords.size() + " words for " + score() + " points!";
+            if (mode.equals("daily")) message += "\nCome back tomorrow for a new board.";
+            Utils.showMessage(messageText, message, R.color.success);
+        }
+        if (!timeUp && mode.equals("daily")) {
+            btnPlayAgain.setVisibility(View.GONE);
+        } else {
+            btnPlayAgain.setText("Play again");
+            btnPlayAgain.setVisibility(View.VISIBLE);
+        }
         updateStatus();
     }
 
@@ -322,7 +338,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
             updateStatus();
         }, () -> {
             timeLeftMs = 0;
-            endGame();
+            endGame(true);
         });
     }
 

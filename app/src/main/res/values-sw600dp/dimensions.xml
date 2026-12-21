@@ -30,7 +30,4 @@
     <dimen name="boggle_die_gap">12dp</dimen>
     <dimen name="text_boggle_die">44sp</dimen>
 
-    <dimen name="crossword_cell_size">52dp</dimen>
-    <dimen name="text_crossword_cell">28sp</dimen>
-    <dimen name="text_crossword_number">11sp</dimen>
 </resources>

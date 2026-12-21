@@ -17,37 +17,46 @@ import java.util.TreeSet;
  * 1. fill(): giấu một số từ thật (5-8 chữ cái) theo đường thẳng, giống trò tìm chữ, rồi điền các
  * ô còn lại bằng chữ ngẫu nhiên (chữ phổ biến xuất hiện nhiều hơn).
  * 2. findAllPlaces(): từ mỗi ô, đọc theo đường thẳng ở 4 hướng cho phép; dừng ngay khi không còn
- * từ nào trong từ điển bắt đầu bằng các chữ đã đọc. removeDuplicates(): đổi chữ ngẫu nhiên cho
- * đến khi mỗi từ chỉ xuất hiện một lần.
- * 3. generate(): lặp lại bước 1 và 2 cho đến khi bảng có đủ từ.
+ * từ nào trong từ điển bắt đầu bằng các chữ đã đọc. removeExtraWords(): đổi chữ ngẫu nhiên cho
+ * đến khi trên bảng chỉ còn các từ giấu, mỗi từ đúng một lần (tối đa MAX_WORDS từ).
+ * 3. generate(): lặp lại bước 1 và 2 cho đến khi bảng hợp lệ.
  * Cùng một seed luôn cho cùng một bảng (dùng cho ván Hằng ngày và khi xoay màn hình). Ô được
  * đánh số row * size + col.
  */
 public class BoggleBoard {
 
     // Mỗi chữ xuất hiện nhiều hay ít tùy theo độ phổ biến trong tiếng Anh, để bảng có chữ dễ ghép từ
-    private static final String LETTER_BAG =
+    static final String LETTER_BAG =   // package-private: Scramble cũng dùng để chọn chữ ngẫu nhiên
             "EEEEEEEEEEEE" + "AAAAAAAAA" + "IIIIIIIII" + "OOOOOOOO"
             + "NNNNNN" + "RRRRRR" + "TTTTTT" + "LLLL" + "SSSS" + "UUUU" + "DDDD"
             + "GGG" + "BB" + "CC" + "MM" + "PP" + "FF" + "HH" + "VV" + "WW" + "YY"
             + "K" + "J" + "X" + "Q" + "Z";
 
+    // Số từ tối đa trên mỗi bảng. Bảng chỉ có các từ giấu (tối đa MAX_WORDS từ), mọi từ khác bị phá.
+    public static final int MAX_WORDS = 10;
+
     // Số từ thật giấu trong mỗi bảng và độ dài của chúng, để luôn có từ dài để tìm (chế độ Khó cần từ 5 chữ trở lên)
-    private static final int HIDDEN_WORDS = 15;
+    private static final int HIDDEN_WORDS = MAX_WORDS;
     private static final int HIDDEN_MIN_LENGTH = 5;
     private static final int HIDDEN_MAX_LENGTH = 8;
 
+    // Chữ dùng để phá từ thừa khi sửa mãi chưa xong: không có nguyên âm nên khó tạo ra từ mới
+    private static final String CONSONANTS = "BCDFGHJKLMNPQRSTVWXZ";
+    private static final int CONSONANT_ONLY_AFTER_ROUND = 10;
+
     // Giới hạn an toàn, để seed xui xẻo cũng không lặp mãi
-    private static final int MAX_FIX_ROUNDS = 200;   // số vòng removeDuplicates tối đa cho mỗi bảng
+    private static final int MAX_FIX_ROUNDS = 200;   // số vòng removeExtraWords tối đa cho mỗi bảng
     private static final int MAX_BOARDS = 50;        // số bảng generate() thử tạo trước khi bỏ cuộc
 
     private static TreeSet<String> cachedDictionary;   // từ điển, chỉ đọc một lần và dùng chung cho mọi ván
     private static List<String> cachedWordsToHide;      // các từ có thể giấu, lấy từ từ điển cachedWordsToHideFrom
     private static TreeSet<String> cachedWordsToHideFrom;
+    private static int cachedWordsToHideMinLength;
 
     private final int size;
     private final String[][] grid;   // mỗi ô chứa một chữ cái (Q và U là hai ô riêng)
     private final boolean[][] hiddenCell;   // true nếu ô thuộc một từ giấu (không bao giờ bị đổi chữ)
+    private final Set<String> hiddenWords = new TreeSet<>();   // các từ đã giấu trên bảng
     private final Random random;
 
     /**
@@ -59,7 +68,7 @@ public class BoggleBoard {
         this.grid = new String[size][size];
         this.hiddenCell = new boolean[size][size];
         this.random = new Random(seed);
-        fill(new ArrayList<>());   // chỉ có chữ ngẫu nhiên cho đến khi gọi generate()
+        fill(new ArrayList<>(), 0);   // chỉ có chữ ngẫu nhiên cho đến khi gọi generate()
     }
 
     /** Trả về kích thước bảng (số hàng = số cột). */
@@ -73,15 +82,16 @@ public class BoggleBoard {
     }
 
     /**
-     * Bước 1: xóa bảng, giấu tối đa HIDDEN_WORDS từ thật theo đường thẳng (các từ được cắt
-     * nhau nếu chữ ở chỗ cắt giống nhau), rồi điền chữ ngẫu nhiên vào các ô còn trống.
+     * Bước 1: xóa bảng, giấu tối đa count từ thật theo đường thẳng (các từ được cắt nhau nếu
+     * chữ ở chỗ cắt giống nhau), rồi điền chữ ngẫu nhiên vào các ô còn trống.
      */
-    private void fill(List<String> wordsToHide) {
+    private void fill(List<String> wordsToHide, int count) {
         for (String[] row : grid) Arrays.fill(row, null);
         for (boolean[] row : hiddenCell) Arrays.fill(row, false);
 
-        Set<String> hidden = new TreeSet<>();   // để không giấu một từ hai lần
-        for (int tries = 0; tries < 500 && hidden.size() < HIDDEN_WORDS && !wordsToHide.isEmpty(); tries++) {
+        Set<String> hidden = hiddenWords;   // để không giấu một từ hai lần
+        hidden.clear();
+        for (int tries = 0; tries < 500 && hidden.size() < count && !wordsToHide.isEmpty(); tries++) {
             String word = wordsToHide.get(random.nextInt(wordsToHide.size()));
             int[] dir = DIRECTIONS[random.nextInt(DIRECTIONS.length)];
             int row = random.nextInt(size);
@@ -164,51 +174,76 @@ public class BoggleBoard {
     }
 
     /**
-     * Làm cho mỗi từ chỉ xuất hiện đúng một lần trên bảng, rồi trả về tất cả các từ trên
-     * bảng. Trả về null nếu không sửa được (ví dụ từ bị trùng được tạo hoàn toàn từ các ô
-     * của từ giấu).
-     * Mỗi vòng đọc toàn bộ bảng một lần, và với mỗi từ có từ 2 vị trí trở lên thì đổi một
-     * chữ ngẫu nhiên (không thuộc từ giấu) ở một vị trí thừa. Chữ mới có thể tạo ra từ mới,
-     * nên lặp lại cho đến khi không còn từ trùng (thường 2-3 vòng).
+     * Phá mọi từ không phải từ giấu, và làm cho mỗi từ giấu chỉ xuất hiện đúng một lần, rồi
+     * trả về tất cả các từ còn lại trên bảng. Trả về null nếu không sửa được (ví dụ một từ
+     * thừa nằm hoàn toàn trên các ô của từ giấu).
+     * Mỗi vòng đọc toàn bộ bảng một lần: với từ thừa thì đổi một chữ (không thuộc từ giấu) ở
+     * mọi vị trí của nó; với từ giấu xuất hiện từ 2 chỗ thì đổi một chữ ở một chỗ thừa. Chữ
+     * mới có thể tạo ra từ mới nên lặp lại cho đến khi không còn từ thừa. Sau
+     * CONSONANT_ONLY_AFTER_ROUND vòng chỉ dùng phụ âm để chắc chắn dừng được.
      */
-    private Set<String> removeDuplicates(TreeSet<String> dictionary, int minLength) {
+    private Set<String> removeExtraWords(TreeSet<String> dictionary, int minLength) {
         for (int round = 0; round < MAX_FIX_ROUNDS; round++) {
+            boolean consonantOnly = round >= CONSONANT_ONLY_AFTER_ROUND;
             Map<String, List<List<Integer>>> places = findAllPlaces(dictionary, minLength);
             boolean changed = false;
-            for (List<List<Integer>> wordPlaces : places.values()) {
-                if (wordPlaces.size() < 2) continue;
-                int cell = changeableCell(wordPlaces);
-                if (cell < 0) return null;   // mọi vị trí đều là ô của từ giấu, không sửa được
-                changeLetter(cell);
-                changed = true;
+            for (Map.Entry<String, List<List<Integer>>> entry : places.entrySet()) {
+                List<List<Integer>> wordPlaces = entry.getValue();
+                if (hiddenWords.contains(entry.getKey())) {
+                    if (wordPlaces.size() < 2) continue;   // từ giấu chỉ xuất hiện một lần: giữ
+                    int cell = changeableCell(wordPlaces);
+                    if (cell < 0) return null;   // mọi vị trí đều là ô của từ giấu, không sửa được
+                    changeLetter(cell, consonantOnly);
+                    changed = true;
+                } else {
+                    for (List<Integer> place : wordPlaces) {
+                        int cell = changeableCellIn(place);
+                        if (cell < 0) return null;   // từ thừa chỉ gồm ô của từ giấu, không phá được
+                        changeLetter(cell, consonantOnly);
+                        changed = true;
+                    }
+                }
             }
-            if (!changed) return places.keySet();   // không còn từ trùng
+            if (!changed) return places.keySet();   // chỉ còn các từ giấu
         }
         return null;
     }
 
     /**
-     * Chọn ngẫu nhiên một ô có thể đổi chữ để phá một vị trí của từ bị trùng, hoặc trả về -1
-     * nếu không có. Ô được lấy từ vị trí đầu tiên có ô không thuộc từ giấu, nên vị trí chỉ
-     * gồm các ô của từ giấu (chính là từ giấu) sẽ được giữ lại.
+     * Chọn ngẫu nhiên một ô có thể đổi chữ để phá một vị trí của từ giấu bị trùng, hoặc trả
+     * về -1 nếu không có. Ô được lấy từ vị trí đầu tiên có ô không thuộc từ giấu, nên vị trí
+     * chỉ gồm các ô của từ giấu (chính là từ giấu) sẽ được giữ lại.
      */
     private int changeableCell(List<List<Integer>> wordPlaces) {
         for (List<Integer> place : wordPlaces) {
-            List<Integer> changeable = new ArrayList<>();
-            for (int cell : place) {
-                if (!hiddenCell[cell / size][cell % size]) changeable.add(cell);
-            }
-            if (!changeable.isEmpty()) return changeable.get(random.nextInt(changeable.size()));
+            int cell = changeableCellIn(place);
+            if (cell >= 0) return cell;
         }
         return -1;
     }
 
-    /** Đặt vào ô cell một chữ ngẫu nhiên khác với chữ hiện tại. */
-    private void changeLetter(int cell) {
+    /** Chọn ngẫu nhiên một ô không thuộc từ giấu trong place, hoặc trả về -1 nếu không có. */
+    private int changeableCellIn(List<Integer> place) {
+        List<Integer> changeable = new ArrayList<>();
+        for (int cell : place) {
+            if (!hiddenCell[cell / size][cell % size]) changeable.add(cell);
+        }
+        return changeable.isEmpty() ? -1 : changeable.get(random.nextInt(changeable.size()));
+    }
+
+    /**
+     * Đặt vào ô cell một chữ ngẫu nhiên khác với chữ hiện tại; nếu consonantOnly thì chỉ chọn
+     * phụ âm.
+     */
+    private void changeLetter(int cell, boolean consonantOnly) {
         String old = grid[cell / size][cell % size];
+        String letter;
         do {
-            grid[cell / size][cell % size] = randomLetter();
-        } while (grid[cell / size][cell % size].equals(old));
+            letter = consonantOnly
+                    ? String.valueOf(CONSONANTS.charAt(random.nextInt(CONSONANTS.length())))
+                    : randomLetter();
+        } while (letter.equals(old));
+        grid[cell / size][cell % size] = letter;
     }
 
     // 4 hướng duy nhất mà từ được viết ({bước hàng, bước cột}):
@@ -229,37 +264,58 @@ public class BoggleBoard {
     }
 
     /**
-     * Bước 3: tạo bảng nhiều lần cho đến khi có một bảng không có từ trùng và có ít nhất
-     * minWords từ (bỏ cuộc sau MAX_BOARDS lần thử và dùng bảng cuối cùng). Trả về tất cả các
-     * từ trên bảng: các từ giấu và các từ tình cờ xuất hiện, mỗi từ đúng một lần.
+     * Bước 3: tạo bảng nhiều lần cho đến khi có một bảng chỉ chứa các từ giấu (không quá
+     * MAX_WORDS từ) và có ít nhất minWords từ. Nếu sau MAX_BOARDS lần vẫn chưa được thì giấu
+     * ít từ hơn (không giấu từ nào thì luôn sửa được). Trả về tất cả các từ trên bảng, mỗi từ
+     * đúng một lần; bảng không bao giờ có quá MAX_WORDS từ.
      */
     public Set<String> generate(TreeSet<String> dictionary, int minLength, int minWords) {
-        List<String> wordsToHide = getWordsToHide(dictionary);
-        for (int tries = 1; ; tries++) {
-            fill(wordsToHide);
-            Set<String> words = removeDuplicates(dictionary, minLength);
-            if (words != null && words.size() >= minWords) return words;
-            if (tries == MAX_BOARDS) {
-                // Hết lượt thử: vẫn dùng bảng này với những từ nó đang có
-                return words != null ? words : findAllPlaces(dictionary, minLength).keySet();
-            }
+        List<String> wordsToHide = getWordsToHide(dictionary, minLength);
+        for (int tries = 1; tries <= MAX_BOARDS; tries++) {
+            fill(wordsToHide, HIDDEN_WORDS);
+            Set<String> words = removeExtraWords(dictionary, minLength);
+            if (words != null && words.size() >= minWords && words.size() <= MAX_WORDS) return words;
         }
+        for (int count = HIDDEN_WORDS / 2; count >= 0; count--) {
+            fill(wordsToHide, count);
+            Set<String> words = removeExtraWords(dictionary, minLength);
+            if (words != null && words.size() <= MAX_WORDS) return words;
+        }
+        return new TreeSet<>();   // gần như không bao giờ xảy ra
     }
 
     /**
-     * Trả về danh sách các từ trong từ điển có thể dùng làm từ giấu (từ HIDDEN_MIN_LENGTH
-     * đến HIDDEN_MAX_LENGTH chữ). Chỉ tính một lần rồi dùng lại cho các ván sau.
+     * Trả về danh sách các từ trong từ điển có thể dùng làm từ giấu: dài từ HIDDEN_MIN_LENGTH
+     * đến HIDDEN_MAX_LENGTH chữ và không chứa từ nào khác (dài ít nhất minLength) trong chính
+     * nó, vì từ con nằm trên các ô của từ giấu sẽ không phá được. Chỉ tính một lần cho mỗi
+     * minLength rồi dùng lại.
      */
-    private static synchronized List<String> getWordsToHide(TreeSet<String> dictionary) {
-        if (cachedWordsToHideFrom != dictionary) {
+    private static synchronized List<String> getWordsToHide(TreeSet<String> dictionary, int minLength) {
+        if (cachedWordsToHideFrom != dictionary || cachedWordsToHideMinLength != minLength) {
             List<String> words = new ArrayList<>();
             for (String word : dictionary) {
-                if (word.length() >= HIDDEN_MIN_LENGTH && word.length() <= HIDDEN_MAX_LENGTH) words.add(word);
+                if (word.length() >= HIDDEN_MIN_LENGTH && word.length() <= HIDDEN_MAX_LENGTH
+                        && !hasInnerWord(word, dictionary, minLength)) {
+                    words.add(word);
+                }
             }
             cachedWordsToHide = words;
             cachedWordsToHideFrom = dictionary;
+            cachedWordsToHideMinLength = minLength;
         }
         return cachedWordsToHide;
+    }
+
+    /** True nếu word chứa một từ khác trong từ điển (dài ít nhất minLength) nằm liền nhau trong nó. */
+    private static boolean hasInnerWord(String word, TreeSet<String> dictionary, int minLength) {
+        int n = word.length();
+        for (int i = 0; i < n; i++) {
+            for (int j = i + minLength; j <= n; j++) {
+                if (i == 0 && j == n) continue;   // chính từ đó
+                if (dictionary.contains(word.substring(i, j))) return true;
+            }
+        }
+        return false;
     }
 
     /**

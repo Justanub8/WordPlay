@@ -36,7 +36,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".CrosswordMainScreen"
+            android:name=".SudokuMainScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -45,6 +45,10 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".WordleGamePlay"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".SudokuGamePlay"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
