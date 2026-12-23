@@ -1,12 +1,12 @@
 # Wordplay backend (FastAPI)
 
-Máy chủ cho ứng dụng Android **Wordplay** (thư mục `app/` cùng repo): đăng ký, đăng nhập, đăng xuất, ảnh đại diện,
+Máy chủ cho ứng dụng Android **Wordplay** (thư mục `app/` cùng repo): đăng ký, đăng nhập, đăng xuất,
 gửi điểm và bảng xếp hạng cho từng trò chơi (Wordle, Scramble, Boggle, Sudoku).
 
 Công nghệ: Python 3, FastAPI, Uvicorn, SQLite (tệp `wordplay.db`, tự tạo khi chạy lần đầu). Mật khẩu băm
 PBKDF2-SHA256 kèm muối; phiên đăng nhập là token ngẫu nhiên lưu trong bảng `sessions` (đăng xuất sẽ xóa token).
 
-> Ứng dụng vẫn chơi được hoàn toàn ngoại tuyến. Máy chủ chỉ cần cho đăng nhập, ảnh đại diện và bảng xếp hạng.
+> Ứng dụng vẫn chơi được hoàn toàn ngoại tuyến. Máy chủ chỉ cần cho đăng nhập và bảng xếp hạng.
 
 ## Hướng dẫn chạy từng bước
 
@@ -39,8 +39,8 @@ Kiểm tra nhanh:
 ### 4. Chạy ứng dụng Android cùng máy chủ
 1. Giữ máy chủ đang chạy (bước 3).
 2. Mở thư mục gốc của repo bằng Android Studio, chọn máy ảo rồi bấm **Run**.
-3. Ở màn hình chính bấm **ảnh đại diện (góc trên bên phải)**, chọn **Log in / Register**, tạo tài khoản.
-4. Chơi một ván (thắng Wordle, giải Sudoku...), vào màn hình chọn chế độ của trò đó và bấm **Leaderboard** để xem điểm.
+3. Ở màn hình chính bấm **nút chữ cái đầu (góc trên bên phải)**, chọn **Log in / Register**, tạo tài khoản.
+4. Chơi một ván **Rank Mode** hoặc thắng **Daily**, vào màn hình chọn chế độ của trò đó và bấm **Leaderboard** để xem điểm.
 
 Địa chỉ máy chủ nằm ở `app/src/main/java/com/example/baitaplon/network/ApiClient.java` (`BASE_URL`):
 
@@ -68,7 +68,9 @@ curl -s -X POST $B/scores -H "Authorization: Bearer TOKEN" -H "$J" \
 curl -s $B/leaderboard/wordle
 ```
 
-### 6. Đặt lại dữ liệu
+### 6. Dữ liệu mẫu và đặt lại dữ liệu
+`./.venv/bin/python seed.py` tạo 10 người chơi mẫu (chạy lại không nhân đôi).
+
 Dừng máy chủ rồi xóa `wordplay.db`; máy chủ sẽ tạo lại cơ sở dữ liệu
 trống khi chạy lần sau. Có thể dùng cơ sở dữ liệu khác bằng biến môi trường `WORDPLAY_DB=/đường/dẫn/db.sqlite`.
 
@@ -85,16 +87,15 @@ trống khi chạy lần sau. Có thể dùng cơ sở dữ liệu khác bằng 
 
 | Phương thức | Đường dẫn | Mô tả |
 |---|---|---|
-| POST | `/auth/register` | `{username, password}` → `{id, username, avatar, token}` (tên 3-20 ký tự chữ/số/_, mật khẩu từ 6 ký tự; trùng tên trả 409) |
+| POST | `/auth/register` | `{username, password}` → `{id, username, token}` (tên 3-20 ký tự chữ/số/_, mật khẩu từ 6 ký tự; trùng tên trả 409) |
 | POST | `/auth/login` | như trên; sai thông tin trả 401 |
 | POST | `/auth/logout` | cần token; xóa phiên |
-| GET | `/me` | thông tin cùng điểm cao nhất và số ván của từng trò |
-| POST | `/me/avatar` | `{avatar}` với mã `avatar_01`…`avatar_20` (ảnh nằm trong ứng dụng); mã khác trả 422 |
-| POST | `/scores` | `{game, mode, score, day?}`; ván `daily` cần `day` và chỉ giữ điểm cao nhất mỗi ngày |
-| GET | `/leaderboard/{game}?mode=&limit=` | điểm cao nhất của mỗi người chơi, giảm dần |
+| GET | `/me?today=` | thông tin cùng tổng điểm Rank, số ván Rank và chuỗi thắng Daily của từng trò |
+| POST | `/scores` | `{game, mode, score, day?}`; ván `daily` cần `day`, điểm 0 nghĩa là thua ngày đó |
+| GET | `/leaderboard/{game}?mode=&today=&limit=` | `unlimited`: tổng điểm cộng dồn; `daily`: chuỗi thắng hiện tại |
 | GET | `/health` | kiểm tra máy chủ còn chạy |
 
-`game` thuộc `wordle`, `scramble`, `boggle`, `sudoku`; `mode` thuộc `daily`, `unlimited`, `hardmode`, `timed`.
+`game` thuộc `wordle`, `scramble`, `boggle`, `sudoku`; `mode` thuộc `unlimited` (Rank Mode) hoặc `daily`. Hard và Timed không xếp hạng.
 Các endpoint cần token gửi tiêu đề `Authorization: Bearer <token>`.
 
 ## Công thức điểm (do ứng dụng tính)
@@ -102,6 +103,10 @@ Các endpoint cần token gửi tiêu đề `Authorization: Bearer <token>`.
 - **Scramble:** tổng điểm từ đáp án và từ thưởng.
 - **Boggle:** tổng điểm theo độ dài các từ đã tìm.
 - **Sudoku:** giải xong, điểm = số ô trống × 10 (45 ô = 450 điểm, chế độ Khó 54 ô = 540).
+
+## Điều kiện thắng Daily
+Wordle: đoán đúng. Sudoku: giải xong. Scramble: tìm được một nửa số từ. Boggle: tìm được 5 từ.
+Hôm nay chưa chơi thì chuỗi vẫn giữ; thua hoặc bỏ một ngày thì về 0.
 
 ## Lưu ý bảo mật
 Máy chủ này dành cho phát triển và trình diễn: chạy HTTP không mã hóa, SQLite, chưa giới hạn số lần đăng nhập sai và
