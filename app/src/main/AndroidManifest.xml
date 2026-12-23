@@ -25,21 +25,8 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".WordleMainScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".ScramleMainScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".BoggleMainScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".SudokuMainScreen"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:name=".ModeSelectActivity"
+            android:exported="false" />
         <activity
             android:name=".Settings"
             android:exported="false"

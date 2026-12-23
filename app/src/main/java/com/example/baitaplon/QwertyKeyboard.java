@@ -13,7 +13,7 @@ import android.widget.TextView;
 import java.util.function.Consumer;
 
 /**
- * Bàn phím QWERTY trên màn hình, kiểu giống Scramble: hàng cuối có thêm ENTER và phím xóa
+ * Bàn phím QWERTY trên màn hình, dùng chung cho Wordle và Scramble: hàng cuối có thêm ENTER và phím xóa
  * (giữ phím xóa để xóa cả từ). Màu từng phím do màn chơi đặt.
  */
 public final class QwertyKeyboard {
@@ -68,6 +68,13 @@ public final class QwertyKeyboard {
     /** Làm mờ phím chữ letter; phím vẫn bấm được. */
     public void dim(char letter) {
         paint(letter, R.color.key_background, R.color.key_text, 0.35f);
+    }
+
+    /** Bật / tắt phím chữ letter; phím tắt thì mờ đi và không bấm được. */
+    public void setAvailable(char letter, boolean available) {
+        TextView key = keys[letter - 'A'];
+        key.setEnabled(available);
+        key.setAlpha(available ? 1f : 0.35f);
     }
 
     private void paint(char letter, int backgroundRes, int textRes, float alpha) {

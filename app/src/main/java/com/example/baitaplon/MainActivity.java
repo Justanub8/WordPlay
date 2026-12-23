@@ -2,7 +2,6 @@ package com.example.baitaplon;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
@@ -30,37 +29,13 @@ public class MainActivity extends AppCompatActivity {
         accountButton = findViewById(R.id.main_account);
 
         // Bấm thẻ Wordle: mở màn hình chọn chế độ Wordle
-        btnToWordle.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, WordleMainScreen.class);
-                startActivity(intent);
-            }
-        });
+        btnToWordle.setOnClickListener(v -> ModeSelectActivity.open(this, "wordle"));
         // Bấm thẻ Boggle: mở màn hình chọn chế độ Boggle
-        btnToBoggle.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, BoggleMainScreen.class);
-                startActivity(intent);
-            }
-        });
+        btnToBoggle.setOnClickListener(v -> ModeSelectActivity.open(this, "boggle"));
         // Bấm thẻ Scramble: mở màn hình chọn chế độ Scramble
-        btnToScramle.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, ScramleMainScreen.class);
-                startActivity(intent);
-            }
-        });
+        btnToScramle.setOnClickListener(v -> ModeSelectActivity.open(this, "scramble"));
         // Bấm thẻ Sudoku: mở màn hình chọn chế độ Sudoku
-        btnToSudoku.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, SudokuMainScreen.class);
-                startActivity(intent);
-            }
-        });
+        btnToSudoku.setOnClickListener(v -> ModeSelectActivity.open(this, "sudoku"));
         // Bấm nút chữ cái đầu: mở Tài khoản (từ đó vào được Cài đặt, đăng nhập, đăng xuất)
         accountButton.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, AccountActivity.class)));
     }

@@ -52,6 +52,12 @@ public class ModeCardView extends MaterialCardView {
         }
     }
 
+    /** Đổi mô tả của thẻ. */
+    public void setDescription(CharSequence text) {
+        description = text;
+        setStat(null);
+    }
+
     /** Thêm một dòng thống kê dưới mô tả (tổng điểm, chuỗi thắng); null thì chỉ còn mô tả. */
     public void setStat(@Nullable String stat) {
         ((TextView) findViewById(R.id.mode_subtitle)).setText(stat == null ? description : description + "\n" + stat);

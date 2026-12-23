@@ -26,7 +26,7 @@ import java.util.concurrent.Executors;
 
 /**
  * Màn hình chơi Boggle: bảng 10 x 10, kéo tay qua các chữ cái để tạo từ.
- * Các chế độ (nhận từ BoggleMainScreen): "daily", "unlimited", "hardmode", "timed".
+ * Các chế độ (nhận từ ModeSelectActivity): "daily", "unlimited", "hardmode", "timed".
  * - daily (Hằng ngày): cả ngày mọi người chơi cùng một bảng, các từ đã tìm được được lưu lại
  * - unlimited (Không giới hạn): không tính giờ, tạo bảng mới bất cứ lúc nào
  * - hardmode (Khó): chỉ tính các từ từ 5 chữ cái trở lên

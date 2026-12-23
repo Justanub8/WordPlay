@@ -1,15 +1,12 @@
 package com.example.baitaplon;
 
 import android.content.res.ColorStateList;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.Space;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -40,7 +37,7 @@ import java.util.concurrent.Executors;
  * - nếu không phải từ thật thì báo không có trong danh sách từ
  * Phím luôn hiện đủ 26 chữ; phím xám và không bấm được nếu chữ đó không có trong n chữ đã chọn,
  * hoặc đã dùng hết trong từ đang gõ.
- * Các chế độ (nhận từ ScramleMainScreen): "daily", "unlimited", "hardmode", "timed".
+ * Các chế độ (nhận từ ModeSelectActivity): "daily", "unlimited", "hardmode", "timed".
  */
 public class ScrambleGamePlay extends AppCompatActivity {
 
@@ -58,19 +55,18 @@ public class ScrambleGamePlay extends AppCompatActivity {
             this.words = words;
         }
     }
-    private static final String[] KEY_ROWS = {"QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"};
 
     // Các view
     private TextView statusText;
     private TextView messageText;
     private LinearLayout targetsContainer;
     private LinearLayout typedContainer;
-    private LinearLayout keyboard;
+    private LinearLayout keyboardView;
+    private QwertyKeyboard keyboard;
     private MaterialButton btnPlayAgain;
     private ChipGroup bonusGroup;
     private TextView[][] targetTiles;
     private final TextView[] typedTiles = new TextView[10];   // từ dài nhất có 10 chữ
-    private final FrameLayout[] keys = new FrameLayout[26];
 
     // Trạng thái ván chơi
     private String mode;
@@ -123,7 +119,8 @@ public class ScrambleGamePlay extends AppCompatActivity {
         bonusGroup = findViewById(R.id.scramble_bonus_words);
 
         buildTypedTiles();
-        buildKeyboard();
+        keyboardView = findViewById(R.id.scramble_keyboard);
+        keyboard = new QwertyKeyboard(keyboardView, this::typeLetter, this::submit, this::backspace, this::clearTyped);
         btnPlayAgain.setOnClickListener(v -> {
             if (!gameOver && !loading) reportScore(score());   // điểm của ván đang chơi dở vẫn được cộng
             scoreSent = false;
@@ -192,10 +189,10 @@ public class ScrambleGamePlay extends AppCompatActivity {
         targetsContainer.removeAllViews();
         Arrays.fill(needed, 0);
         updateTyped();
-        updateKeys(false);   // chưa cần chữ nào: mọi phím xám
+        updateKeys();   // chưa cần chữ nào: mọi phím xám
 
         btnPlayAgain.setVisibility(View.GONE);
-        keyboard.setVisibility(View.VISIBLE);
+        keyboardView.setVisibility(View.VISIBLE);
         Utils.showMessage(messageText, "Mixing letters…", R.color.md_on_surface_variant);
         updateStatus();
 
@@ -233,7 +230,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         loading = false;
 
         // Hiện đủ mọi phím, những chữ không có trong các từ giấu sẽ xám và không bấm được
-        updateKeys(false);
+        updateKeys();
         reportDailyWin();   // tiến độ khôi phục đã đủ thắng (ví dụ đăng nhập sau khi chơi)
 
         if (solvedCount() == targets.size()) {
@@ -317,7 +314,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         typed.append(letter);
         Utils.showMessage(messageText, "", R.color.md_on_background);
         updateTyped();
-        updateKeys(true);
+        updateKeys();
     }
 
     /** Xóa chữ cuối của từ đang gõ và trả lại chữ đó cho bàn phím. */
@@ -325,14 +322,14 @@ public class ScrambleGamePlay extends AppCompatActivity {
         if (typed.length() == 0) return;
         typed.setLength(typed.length() - 1);
         updateTyped();
-        updateKeys(true);
+        updateKeys();
     }
 
     /** Xóa toàn bộ từ đang gõ. */
     private void clearTyped() {
         typed.setLength(0);
         updateTyped();
-        updateKeys(true);
+        updateKeys();
     }
 
     /**
@@ -369,7 +366,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
 
         typed.setLength(0);
         updateTyped();
-        updateKeys(true);   // các chữ không còn từ nào cần sẽ xám đi ở đây
+        updateKeys();   // các chữ không còn từ nào cần sẽ xám đi ở đây
         if (mode.equals("daily")) saveDaily();
         updateStatus();
 
@@ -422,7 +419,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         typed.setLength(0);
         updateTyped();
         for (int i = 0; i < targets.size(); i++) showTarget(i);   // hiện đáp án các từ chưa tìm được
-        keyboard.setVisibility(View.GONE);   // nhường chỗ cho kết quả trên màn hình nhỏ
+        keyboardView.setVisibility(View.GONE);   // nhường chỗ cho kết quả trên màn hình nhỏ
 
         String message;
         if (timeUp) {
@@ -466,19 +463,10 @@ public class ScrambleGamePlay extends AppCompatActivity {
      * - mọi chữ đó đều đang nằm trong từ đang gõ -> phím xám cho đến khi xóa bớt chữ
      * - còn lại -> bình thường
      */
-    private void updateKeys(boolean animate) {
-        for (int i = 0; i < 26; i++) {
-            FrameLayout key = keys[i];
-            key.animate().cancel();
-            key.setVisibility(View.VISIBLE);
-            if (loading || needed[i] == 0) {
-                key.setEnabled(false);
-                key.setAlpha(0.35f);
-            } else {
-                int left = available(i);
-                key.setEnabled(left > 0);
-                key.setAlpha(left > 0 ? 1f : 0.35f);
-            }
+    private void updateKeys() {
+        for (char letter = 'A'; letter <= 'Z'; letter++) {
+            int i = letter - 'A';
+            keyboard.setAvailable(letter, !loading && needed[i] > 0 && available(i) > 0);
         }
     }
 
@@ -640,108 +628,6 @@ public class ScrambleGamePlay extends AppCompatActivity {
                 typedTiles[i].setVisibility(View.GONE);
             }
         }
-    }
-
-    /**
-     * Dựng bàn phím QWERTY. Các hàng có 10, 9 và 7 chữ; hàng giữa thụt vào nửa phím mỗi bên
-     * nên các hàng so le giống bàn phím thật. Hàng cuối có thêm phím ENTER và phím xóa.
-     */
-    private void buildKeyboard() {
-        keyboard = findViewById(R.id.scramble_keyboard);
-        int rowGap = getResources().getDimensionPixelSize(R.dimen.key_row_gap);
-        for (int r = 0; r < KEY_ROWS.length; r++) {
-            LinearLayout row = new LinearLayout(this);
-            row.setBaselineAligned(false);   // giữ mọi phím cùng chiều cao
-            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            if (r > 0) rowParams.topMargin = rowGap;
-            row.setLayoutParams(rowParams);
-
-            if (r == 1) row.addView(spacer(0.5f));
-            if (r == 2) row.addView(actionKey("ENTER", v -> submit(), null));
-            for (char letter : KEY_ROWS[r].toCharArray()) row.addView(letterKey(letter));
-            if (r == 1) row.addView(spacer(0.5f));
-            if (r == 2) row.addView(actionKey("⌫", v -> backspace(), v -> {
-                clearTyped();   // giữ phím xóa để xóa cả từ
-                return true;
-            }));
-            keyboard.addView(row);
-        }
-    }
-
-    /** Tạo khoảng trống rộng weight phím, dùng để thụt hàng phím giữa. */
-    private Space spacer(float weight) {
-        Space space = new Space(this);
-        space.setLayoutParams(new LinearLayout.LayoutParams(0, 1, weight));
-        return space;
-    }
-
-    /** Tạo nền bo góc cho phím với màu colorRes. */
-    private GradientDrawable keyBackground(int colorRes) {
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(getColor(colorRes));
-        background.setCornerRadius(getResources().getDimension(R.dimen.key_corner));
-        return background;
-    }
-
-    /** Kích thước và khoảng cách của một phím rộng weight phím. */
-    private LinearLayout.LayoutParams keyParams(float weight) {
-        int gap = getResources().getDimensionPixelSize(R.dimen.key_gap) / 2;
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                0, getResources().getDimensionPixelSize(R.dimen.key_height), weight);
-        params.setMargins(gap, 0, gap, 0);
-        return params;
-    }
-
-    /**
-     * Tạo phím chữ: chữ cái ở giữa và số đếm ở góc trên bên phải. Bấm phím để thêm chữ vào
-     * từ đang gõ.
-     */
-    private FrameLayout letterKey(char letter) {
-        FrameLayout key = new FrameLayout(this);
-        key.setLayoutParams(keyParams(1f));
-        key.setBackground(keyBackground(R.color.key_background));
-        key.setForeground(getDrawable(rippleId()));
-        key.setClickable(true);
-        key.setOnClickListener(v -> typeLetter(letter));
-
-        TextView label = new TextView(this);
-        label.setText(String.valueOf(letter));
-        label.setTextColor(getColor(R.color.key_text));
-        label.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.text_key));
-        label.setTypeface(label.getTypeface(), android.graphics.Typeface.BOLD);
-        key.addView(label, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-
-        keys[letter - 'A'] = key;
-        return key;
-    }
-
-    /**
-     * Tạo phím ENTER hoặc phím xóa: rộng 1.5 phím, màu của phím chức năng. onLongClick (có
-     * thể null) chạy khi giữ phím.
-     */
-    private TextView actionKey(String label, View.OnClickListener onClick, View.OnLongClickListener onLongClick) {
-        TextView key = new TextView(this);
-        key.setLayoutParams(keyParams(1.5f));
-        key.setBackground(keyBackground(R.color.key_action_background));
-        key.setForeground(getDrawable(rippleId()));
-        key.setText(label);
-        key.setGravity(Gravity.CENTER);
-        key.setTextColor(getColor(R.color.key_action_text));
-        key.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(
-                label.equals("ENTER") ? R.dimen.text_key_action : R.dimen.text_key));
-        key.setTypeface(key.getTypeface(), android.graphics.Typeface.BOLD);
-        key.setOnClickListener(onClick);
-        if (onLongClick != null) key.setOnLongClickListener(onLongClick);
-        return key;
-    }
-
-    /** Id hiệu ứng gợn sóng khi chạm theo giao diện hiện tại. */
-    private int rippleId() {
-        TypedValue value = new TypedValue();
-        getTheme().resolveAttribute(android.R.attr.selectableItemBackground, value, true);
-        return value.resourceId;
     }
 
     // ===================== Trạng thái, tin nhắn, danh sách từ thưởng =====================

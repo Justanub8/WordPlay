@@ -25,7 +25,7 @@ import java.util.Random;
  * Màn hình chơi Wordle: đoán một từ tiếng Anh 5 chữ cái trong tối đa 6 lần.
  * Luồng chạy: onCreate -> startGame -> người chơi gõ -> submitGuess -> addGuess -> (lật hàng) ->
  * afterGuess -> endGame
- * Các chế độ (nhận từ WordleMainScreen): "daily", "unlimited", "hardmode", "timed".
+ * Các chế độ (nhận từ ModeSelectActivity): "daily", "unlimited", "hardmode", "timed".
  */
 public class WordleGamePlay extends AppCompatActivity {
 

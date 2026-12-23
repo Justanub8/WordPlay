@@ -22,7 +22,7 @@ import java.util.Random;
 
 /**
  * Màn hình chơi Sudoku 9x9. Bấm một ô để chọn rồi bấm số 1-9 trên bàn phím để điền.
- * Các chế độ (nhận từ SudokuMainScreen): "daily", "unlimited", "hardmode", "timed".
+ * Các chế độ (nhận từ ModeSelectActivity): "daily", "unlimited", "hardmode", "timed".
  * - daily: ván của hôm nay (cùng một ván cho mọi người), tiến độ được lưu trong ngày.
  * - unlimited: ván ngẫu nhiên, chơi lại không giới hạn.
  * - hardmode: nhiều ô trống hơn và không có nút Kiểm tra, Gợi ý.
