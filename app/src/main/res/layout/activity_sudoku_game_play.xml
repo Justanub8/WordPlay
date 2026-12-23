@@ -66,13 +66,11 @@
                     app:contentPadding="@dimen/space_sm"
                     app:strokeWidth="0dp">
 
-                    <GridLayout
+                    <com.example.baitaplon.TileGrid
                         android:id="@+id/sudoku_grid"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:columnCount="9"
-                        android:rowCount="9" />
+                        android:layout_gravity="center" />
                 </com.google.android.material.card.MaterialCardView>
             </FrameLayout>
 

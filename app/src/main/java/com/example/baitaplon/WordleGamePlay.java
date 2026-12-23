@@ -3,10 +3,8 @@ package com.example.baitaplon;
 import android.animation.ObjectAnimator;
 import android.os.Bundle;
 import android.os.CountDownTimer;
-import android.util.TypedValue;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -92,22 +90,16 @@ public class WordleGamePlay extends AppCompatActivity {
         btnPlayAgain = findViewById(R.id.btn_wordle_play_again);
 
         //khai báo ma trận 2 chiều các Tile text
-        GridLayout grid = findViewById(R.id.wordle_grid);
-        tiles = new TextView[rows][cols];
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                tiles[r][c] = (TextView) grid.getChildAt(r * cols + c);
-            }
-        }
+        TileGrid grid = findViewById(R.id.wordle_grid);
+        grid.fitInto(findViewById(R.id.wordle_board_area),
+                getResources().getDimensionPixelSize(R.dimen.wordle_tile_size), 0.54f);
+        tiles = grid.build(rows, cols, R.style.TileSet,
+                getResources().getDimensionPixelSize(R.dimen.wordle_tile_gap_half), 0, 0);
 
         loadWords();//lấy ra danh sách các từ từ có 5 chữ từ file raw
         LinearLayout keys = findViewById(R.id.wordle_keyboard);
         keyboardView = keys;
         keyboard = new QwertyKeyboard(keys, this::typeLetter, this::submitGuess, this::backspace, this::clearTyped);
-        // Vùng chứa bảng đổi chiều cao thì chỉnh lại cỡ ô cho vừa một màn hình
-        findViewById(R.id.wordle_board_area).addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
-            if (b - t != oldB - oldT || r - l != oldR - oldL) v.post(() -> resizeTiles(v));
-        });
 
         btnPlayAgain.setOnClickListener(v -> {
             scoreSent = false;
@@ -530,24 +522,6 @@ public class WordleGamePlay extends AppCompatActivity {
     private void updateStatus() {
         int left = rows - guesses.size();
         Utils.showStatus(statusText, mode, left + (left == 1 ? " guess left" : " guesses left"), timeLeftMs);
-    }
-
-    /** Cỡ ô theo chiều hẹp hơn của vùng chứa bảng, không lớn hơn cỡ chuẩn. */
-    private void resizeTiles(View area) {
-        int padding = 2 * getResources().getDimensionPixelSize(R.dimen.space_sm);
-        int margin = 2 * getResources().getDimensionPixelSize(R.dimen.wordle_tile_gap_half);
-        int size = Math.min((area.getWidth() - padding) / cols, (area.getHeight() - padding) / rows) - margin;
-        size = Math.max(1, Math.min(size, getResources().getDimensionPixelSize(R.dimen.wordle_tile_size)));
-        for (TextView[] line : tiles) {
-            for (TextView tile : line) {
-                ViewGroup.LayoutParams lp = tile.getLayoutParams();
-                if (lp.width == size) continue;
-                lp.width = size;
-                lp.height = size;
-                tile.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * 0.54f);
-                tile.setLayoutParams(lp);
-            }
-        }
     }
 
     /** Lắc hàng hiện tại và hiện lý do từ đoán không được chấp nhận. */

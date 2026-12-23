@@ -22,6 +22,12 @@
         <item name="android:textSize">@dimen/text_wordle_tile</item>
     </style>
 
+    <style name="TileSudoku">
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
     <!-- ============ Settings screen (activity_settings.xml) ============ -->
 
     <!-- Section heading above each card, e.g. "WORDLE". Set android:textColor per section. -->
