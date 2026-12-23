@@ -1,18 +1,14 @@
 package com.example.baitaplon;
 
 import android.animation.ObjectAnimator;
-import android.content.Context;
-import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.CountDownTimer;
-import android.text.Editable;
-import android.text.InputFilter;
-import android.text.TextWatcher;
+import android.util.TypedValue;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.EditText;
+import android.view.ViewGroup;
 import android.widget.GridLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -42,7 +38,9 @@ public class WordleGamePlay extends AppCompatActivity {
 
     // Các view
     private TextView[][] tiles;
-    private EditText input;          // ô nhập ẩn nhận chữ gõ từ bàn phím
+    private final StringBuilder typed = new StringBuilder();   // chữ đang gõ
+    private QwertyKeyboard keyboard;
+    private View keyboardView;
     private TextView statusText;
     private TextView messageText;
     private MaterialButton btnPlayAgain;
@@ -79,7 +77,7 @@ public class WordleGamePlay extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_wordle_game_play);
-        KeyboardAvoiding.apply(findViewById(R.id.main), this::scrollToCurrentRow);
+        Utils.applySystemBars(findViewById(R.id.main));
 
         //Lấy dữ liệu gamemode được truyền từ screen wordle_main_screen vào, fallback mặc định là chế độ daily
         mode = getIntent().getStringExtra("gamemode");
@@ -89,7 +87,6 @@ public class WordleGamePlay extends AppCompatActivity {
         rows = getResources().getInteger(R.integer.wordle_max_guesses);
         cols = getResources().getInteger(R.integer.wordle_word_length);
         //khai báo các components trên màn hình
-        input = findViewById(R.id.wordle_input);//ô nhập guess(ẩn khỏi màn hình chính)
         statusText = findViewById(R.id.wordle_status);
         messageText = findViewById(R.id.wordle_message);
         btnPlayAgain = findViewById(R.id.btn_wordle_play_again);
@@ -104,9 +101,14 @@ public class WordleGamePlay extends AppCompatActivity {
         }
 
         loadWords();//lấy ra danh sách các từ từ có 5 chữ từ file raw
-        setupInput();
+        LinearLayout keys = findViewById(R.id.wordle_keyboard);
+        keyboardView = keys;
+        keyboard = new QwertyKeyboard(keys, this::typeLetter, this::submitGuess, this::backspace, this::clearTyped);
+        // Vùng chứa bảng đổi chiều cao thì chỉnh lại cỡ ô cho vừa một màn hình
+        findViewById(R.id.wordle_board_area).addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            if (b - t != oldB - oldT || r - l != oldR - oldL) v.post(() -> resizeTiles(v));
+        });
 
-        findViewById(R.id.wordle_board_card).setOnClickListener(v -> showKeyboard());//set up onClick để mở keyboard cho GridLayout
         btnPlayAgain.setOnClickListener(v -> {
             scoreSent = false;
             startGame(randomWord(), new ArrayList<>(), fullTime());
@@ -119,6 +121,8 @@ public class WordleGamePlay extends AppCompatActivity {
             startGame(savedInstanceState.getString("answer"),
                     savedInstanceState.getStringArrayList("guesses"),
                     savedInstanceState.getLong("timeLeft"));
+            typed.append(savedInstanceState.getString("typed", ""));
+            if (!gameOver) showTyping();
         } else if (mode.equals("daily")) {
             startGame(dailyAnswer(), loadDailyGuesses(), fullTime());
         } else {
@@ -134,6 +138,7 @@ public class WordleGamePlay extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString("answer", answer);
+        outState.putString("typed", typed.toString());
         outState.putStringArrayList("guesses", guesses);
         outState.putLong("timeLeft", timeLeftMs);
         outState.putBoolean("scoreSent", scoreSent);
@@ -172,10 +177,12 @@ public class WordleGamePlay extends AppCompatActivity {
                 tiles[r][c].setTextColor(getColor(R.color.tile_text));
             }
         }
-        //Xoá dữ liệu ô nhập input
-        input.setText("");
+        //Xoá chữ đang gõ, hiện lại bàn phím
+        typed.setLength(0);
+        keyboardView.setVisibility(View.VISIBLE);
+        updateKeys();
         btnPlayAgain.setVisibility(View.GONE);//Tắt hiển thị chữ chơi lại
-        Utils.showMessage(messageText, "Tap the board and type your guess, then press Done", R.color.md_on_surface_variant);
+        Utils.showMessage(messageText, "Type your guess, then press ENTER", R.color.md_on_surface_variant);
         // Đặt lại các lượt đoán cũ lên bảng (không có hiệu ứng lật)
         for (String g : new ArrayList<>(oldGuesses)) {
             if (!gameOver) addGuess(g, false);
@@ -183,18 +190,17 @@ public class WordleGamePlay extends AppCompatActivity {
 
         if (!gameOver) {
             if (mode.equals("timed")) startTimer();
-            input.post(this::showKeyboard);
         }
         updateStatus();
     }
 
     /**
-     * Gọi khi người chơi bấm Done / Enter: kiểm tra từ đoán (đủ chữ, có trong danh sách từ,
+     * Gọi khi người chơi bấm ENTER: kiểm tra từ đoán (đủ chữ, có trong danh sách từ,
      * đúng luật chế độ Khó) rồi đưa lên bảng; nếu sai thì lắc hàng và báo lý do.
      */
     private void submitGuess() {
         if (gameOver || revealing) return;
-        String guess = input.getText().toString();//Lấy text từ input
+        String guess = typed.toString();//Lấy chữ đang gõ
         //chưa đủ kí tự fail
         if (guess.length() < cols) {
             reject("Not enough letters");
@@ -240,7 +246,7 @@ public class WordleGamePlay extends AppCompatActivity {
         }
 
         revealing = animate;//Animation trả về kết quả
-        input.setText("");//Reset cho lượt đoán tiếp theo
+        typed.setLength(0);//Reset cho lượt đoán tiếp theo
 
         if (animate) {
             flipRow(row, result, () -> {
@@ -257,16 +263,15 @@ public class WordleGamePlay extends AppCompatActivity {
      * chuẩn bị cho lượt đoán tiếp theo.
      */
     private void afterGuess(boolean won, boolean lost) {
+        updateKeys();   // chỉ làm mờ sau khi hàng đã lật xong
         if (won) {
             endGame(true, false);
         } else if (lost) {
             endGame(false, false);
         } else {
             Utils.showMessage(messageText, "", R.color.md_on_background);
-            showTyping();   // hiện những chữ đã gõ trong lúc hàng đang lật
             updateStatus();
         }
-        messageText.post(this::scrollToCurrentRow);
     }
 
     /**
@@ -277,8 +282,12 @@ public class WordleGamePlay extends AppCompatActivity {
     private void endGame(boolean won, boolean timeUp) {
         gameOver = true;
         stopTimer();
-        hideKeyboard();
+        keyboardView.setVisibility(View.GONE);   // nhường chỗ cho kết quả
         if (won) reportScore((rows + 1 - guesses.size()) * 100);   // đoán càng sớm điểm càng cao
+        if (mode.equals("daily")) {   // thua cũng gửi (0 điểm) để ngắt chuỗi thắng
+            ScoreReporter.reportDaily(this, "wordle", Utils.getToday(),
+                    won ? (rows + 1 - guesses.size()) * 100 : 0);
+        }
 
         String message;
         if (won) {
@@ -390,71 +399,71 @@ public class WordleGamePlay extends AppCompatActivity {
 
     // ===================== Nhập chữ =====================
 
-    /**
-     * Cài đặt ô nhập ẩn: chỉ cho gõ chữ A-Z in hoa, tối đa một hàng; chép chữ đang gõ lên
-     * các ô của hàng hiện tại; bấm Done / Enter để gửi từ đoán.
-     */
-    private void setupInput() {
-        // Chỉ cho gõ A-Z, in hoa, tối đa một hàng chữ
-        InputFilter lettersOnly = (source, start, end, dest, dstart, dend) -> {
-            String text = source.subSequence(start, end).toString().toUpperCase().replaceAll("[^A-Z]", "");
-            return text.length() == end - start ? null : text;
-        };
-        input.setFilters(new InputFilter[]{
-                new InputFilter.AllCaps(), lettersOnly, new InputFilter.LengthFilter(cols)});
-
-        // Chép chữ đang gõ lên các ô
-        input.addTextChangedListener(new TextWatcher() {
-            /** Không dùng (bắt buộc phải có vì TextWatcher là interface). */
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            /** Không dùng (bắt buộc phải có vì TextWatcher là interface). */
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {}
-
-            /**
-             * Sau khi chữ trong ô nhập thay đổi: hiện chữ lên hàng hiện tại và xóa
-             * tin nhắn cũ.
-             */
-            @Override
-            public void afterTextChanged(Editable s) {
-                if (gameOver || revealing) return;
-                showTyping();
-                if (s.length() > 0) Utils.showMessage(messageText, "", R.color.md_on_background);
-            }
-        });
-
-        // Bấm Done / Enter để gửi từ đoán
-        input.setOnEditorActionListener((v, actionId, event) -> {
-            // Phím Enter thật gửi cả sự kiện nhấn và nhả; chỉ xử lý một lần
-            if (event == null || event.getAction() == KeyEvent.ACTION_DOWN) submitGuess();
-            return true;   // giữ bàn phím mở
-        });
+    /** Thêm một chữ vào hàng đang gõ (bỏ qua khi hết ván, hàng đang lật hoặc đã đủ chữ). */
+    private void typeLetter(char letter) {
+        if (gameOver || revealing || typed.length() >= cols) return;
+        typed.append(letter);
+        showTyping();
+        Utils.showMessage(messageText, "", R.color.md_on_background);
     }
 
-    /** Hiện những chữ đang gõ trong ô nhập ẩn lên hàng hiện tại của bảng. */
+    /** Xóa chữ cuối cùng. */
+    private void backspace() {
+        if (gameOver || revealing || typed.length() == 0) return;
+        typed.setLength(typed.length() - 1);
+        showTyping();
+    }
+
+    /** Xóa cả từ đang gõ. */
+    private void clearTyped() {
+        if (gameOver || revealing) return;
+        typed.setLength(0);
+        showTyping();
+    }
+
+    /** Hiện những chữ đang gõ lên hàng hiện tại của bảng. */
     private void showTyping() {
         int row = guesses.size();
         if (row >= rows) return;
-        String text = input.getText().toString();
         for (int c = 0; c < cols; c++) {
-            setTileLetter(row, c, c < text.length() ? String.valueOf(text.charAt(c)) : "");
+            setTileLetter(row, c, c < typed.length() ? String.valueOf(typed.charAt(c)) : "");
         }
     }
 
-    /** Hiện bàn phím để người chơi nhập từ đoán (không hiện nếu ván đã kết thúc). */
-    private void showKeyboard() {
-        if (gameOver) return;
-        input.requestFocus();
-        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-        imm.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
+    /**
+     * Tô phím theo các lượt đã đoán: xanh, vàng, hoặc mờ xám nếu chữ không có trong đáp án
+     * (vẫn bấm được). Một chữ có nhiều kết quả thì lấy kết quả tốt nhất: xanh, rồi vàng.
+     */
+    private void updateKeys() {
+        for (char letter = 'A'; letter <= 'Z'; letter++) keyboard.reset(letter);
+        StringBuilder green = new StringBuilder();
+        for (String guess : guesses) {
+            String result = score(guess);
+            for (int i = 0; i < cols; i++) {
+                char letter = guess.charAt(i);
+                if (result.charAt(i) == GREEN) green.append(letter);
+                if (answer.indexOf(letter) < 0) keyboard.dim(letter);
+                else keyboard.highlight(letter, R.color.tile_present);
+            }
+        }
+        for (int i = 0; i < green.length(); i++) keyboard.highlight(green.charAt(i), R.color.tile_correct);
     }
-    /** Ẩn bàn phím. */
-    private void hideKeyboard() {
-        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-        imm.hideSoftInputFromWindow(input.getWindowToken(), 0);
-        input.clearFocus();
+
+    /** Cho phép gõ bằng bàn phím thật (máy tính khi dùng máy ảo, bàn phím Bluetooth). */
+    // Chặn ở dispatchKeyEvent để phím đang giữ focus không "nuốt" phím Enter
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        int code = event.getKeyCode();
+        boolean letter = code >= KeyEvent.KEYCODE_A && code <= KeyEvent.KEYCODE_Z;
+        if (!letter && code != KeyEvent.KEYCODE_DEL && code != KeyEvent.KEYCODE_ENTER) {
+            return super.dispatchKeyEvent(event);
+        }
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            if (letter) typeLetter((char) ('A' + code - KeyEvent.KEYCODE_A));
+            else if (code == KeyEvent.KEYCODE_DEL) backspace();
+            else submitGuess();
+        }
+        return true;
     }
 
     // ===================== Danh sách từ =====================
@@ -523,16 +532,22 @@ public class WordleGamePlay extends AppCompatActivity {
         Utils.showStatus(statusText, mode, left + (left == 1 ? " guess left" : " guesses left"), timeLeftMs);
     }
 
-    /** Cuộn màn hình để hàng đang gõ (hoặc tin nhắn cuối ván) luôn nằm trên bàn phím. */
-    private void scrollToCurrentRow() {
-        if (tiles == null || messageText == null) return;   // được gọi trước khi khởi tạo xong
-        View target;
-        if (gameOver || guesses.size() >= rows) {
-            target = btnPlayAgain.getVisibility() == View.VISIBLE ? btnPlayAgain : messageText;
-        } else {
-            target = tiles[guesses.size()][0];
+    /** Cỡ ô theo chiều hẹp hơn của vùng chứa bảng, không lớn hơn cỡ chuẩn. */
+    private void resizeTiles(View area) {
+        int padding = 2 * getResources().getDimensionPixelSize(R.dimen.space_sm);
+        int margin = 2 * getResources().getDimensionPixelSize(R.dimen.wordle_tile_gap_half);
+        int size = Math.min((area.getWidth() - padding) / cols, (area.getHeight() - padding) / rows) - margin;
+        size = Math.max(1, Math.min(size, getResources().getDimensionPixelSize(R.dimen.wordle_tile_size)));
+        for (TextView[] line : tiles) {
+            for (TextView tile : line) {
+                ViewGroup.LayoutParams lp = tile.getLayoutParams();
+                if (lp.width == size) continue;
+                lp.width = size;
+                lp.height = size;
+                tile.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * 0.54f);
+                tile.setLayoutParams(lp);
+            }
         }
-        target.requestRectangleOnScreen(new Rect(0, 0, target.getWidth(), target.getHeight()));
     }
 
     /** Lắc hàng hiện tại và hiện lý do từ đoán không được chấp nhận. */
@@ -549,7 +564,8 @@ public class WordleGamePlay extends AppCompatActivity {
             shake.setDuration(getResources().getInteger(R.integer.anim_shake));
             shake.start();
         }
-        Snackbar.make(findViewById(R.id.main), reason, Snackbar.LENGTH_SHORT).show();
+        Snackbar.make(findViewById(R.id.main), reason, Snackbar.LENGTH_SHORT)
+                .setAnchorView(keyboardView).show();   // không che bàn phím
     }
 
     /**

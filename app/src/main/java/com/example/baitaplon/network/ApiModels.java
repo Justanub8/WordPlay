@@ -21,21 +21,20 @@ public final class ApiModels {
     public static class AuthResponse {
         public int id;
         public String username;
-        public String avatar;   // đường dẫn tương đối như "/avatars/1_ab.png", có thể null
         public String token;
     }
 
-    /** Điểm cao nhất và số ván của một trò. */
+    /** Thống kê của một trò: tổng điểm Rank, số ván Rank và chuỗi thắng Daily. */
     public static class GameStat {
-        public int best;
+        public int total;
         public int plays;
+        public int streak;   // chuỗi thắng Daily hiện tại
     }
 
     /** Kết quả GET /me. */
     public static class Me {
         public int id;
         public String username;
-        public String avatar;
         public Map<String, GameStat> stats;
     }
 
@@ -58,13 +57,7 @@ public final class ApiModels {
     public static class LeaderboardEntry {
         public int rank;
         public String username;
-        public String avatar;
         public int score;
         public int plays;
-    }
-
-    /** Kết quả tải ảnh đại diện lên. */
-    public static class AvatarResponse {
-        public String avatar;
     }
 }

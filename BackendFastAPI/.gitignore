@@ -3,5 +3,3 @@ __pycache__/
 *.pyc
 wordplay.db
 wordplay.db-journal
-avatars/*
-!avatars/.gitkeep

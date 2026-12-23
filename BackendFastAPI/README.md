@@ -69,7 +69,7 @@ curl -s $B/leaderboard/wordle
 ```
 
 ### 6. Đặt lại dữ liệu
-Dừng máy chủ rồi xóa `wordplay.db` và các tệp trong `avatars/` (trừ `.gitkeep`); máy chủ sẽ tạo lại cơ sở dữ liệu
+Dừng máy chủ rồi xóa `wordplay.db`; máy chủ sẽ tạo lại cơ sở dữ liệu
 trống khi chạy lần sau. Có thể dùng cơ sở dữ liệu khác bằng biến môi trường `WORDPLAY_DB=/đường/dẫn/db.sqlite`.
 
 ### 7. Lỗi thường gặp
@@ -89,7 +89,7 @@ trống khi chạy lần sau. Có thể dùng cơ sở dữ liệu khác bằng 
 | POST | `/auth/login` | như trên; sai thông tin trả 401 |
 | POST | `/auth/logout` | cần token; xóa phiên |
 | GET | `/me` | thông tin cùng điểm cao nhất và số ván của từng trò |
-| POST | `/me/avatar` | multipart `file` (PNG/JPEG/WebP, tối đa 2 MB); ảnh phục vụ tại `/avatars/...` |
+| POST | `/me/avatar` | `{avatar}` với mã `avatar_01`…`avatar_20` (ảnh nằm trong ứng dụng); mã khác trả 422 |
 | POST | `/scores` | `{game, mode, score, day?}`; ván `daily` cần `day` và chỉ giữ điểm cao nhất mỗi ngày |
 | GET | `/leaderboard/{game}?mode=&limit=` | điểm cao nhất của mỗi người chơi, giảm dần |
 | GET | `/health` | kiểm tra máy chủ còn chạy |

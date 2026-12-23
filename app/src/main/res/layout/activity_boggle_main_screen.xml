@@ -50,7 +50,7 @@
                 app:modeContainerColor="@color/mode_wordle_container"
                 app:modeLetter="D"
                 app:modeTitle="Daily Board"
-                app:modeSubtitle="Same board for everyone today" />
+                app:modeSubtitle="Find 5 words every day to build a streak" />
 
             <com.example.baitaplon.ModeCardView
                 android:id="@+id/btn_boggle_unlimited"
@@ -59,9 +59,9 @@
                 android:layout_marginTop="@dimen/mode_card_spacing"
                 app:modeColor="@color/mode_scramble"
                 app:modeContainerColor="@color/mode_scramble_container"
-                app:modeLetter="U"
-                app:modeTitle="Unlimited"
-                app:modeSubtitle="No timer, get a new board any time" />
+                app:modeLetter="R"
+                app:modeTitle="Rank Mode"
+                app:modeSubtitle="Get a high score to the leaderboard" />
 
             <com.example.baitaplon.ModeCardView
                 android:id="@+id/btn_boggle_hard_mode"

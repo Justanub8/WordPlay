@@ -11,13 +11,20 @@ import androidx.core.view.WindowCompat;
  */
 public class ScramleMainScreen extends AppCompatActivity {
 
+    /** Mỗi lần quay lại màn hình: cập nhật tổng điểm Rank và chuỗi thắng Daily. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ModeStats.show(this, "scramble", R.id.btn_scramble_unlimited, R.id.btn_scramble_daily);
+    }
+
     /** Chạy khi mở màn hình: nạp giao diện và gắn mỗi nút với một chế độ chơi. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_scramle_main_screen);
-        KeyboardAvoiding.apply(findViewById(R.id.main));
+        Utils.applySystemBars(findViewById(R.id.main));
 
         findViewById(R.id.btn_scramble_daily).setOnClickListener(v -> play("daily"));
         findViewById(R.id.btn_scramble_unlimited).setOnClickListener(v -> play("unlimited"));

@@ -16,27 +16,20 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Optional
 
-from fastapi import (Depends, FastAPI, File, Header, HTTPException,
-                     Query, UploadFile)
-from fastapi.staticfiles import StaticFiles
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
 BASE = Path(__file__).parent
 DB_PATH = os.environ.get("WORDPLAY_DB", str(BASE / "wordplay.db"))
-AVATAR_DIR = BASE / "avatars"
-AVATAR_DIR.mkdir(exist_ok=True)
 
 GAMES = {"wordle", "scramble", "boggle", "sudoku"}
 MODES = {"daily", "unlimited", "hardmode", "timed"}
 SESSION_TTL = 60 * 60 * 24 * 30          # 30 ngày
-MAX_AVATAR_BYTES = 2 * 1024 * 1024
-AVATAR_TYPES = {"image/png": "png", "image/jpeg": "jpg",
-                "image/webp": "webp"}
+# Avatar có sẵn trong ứng dụng; máy chủ chỉ lưu mã
+AVATARS = {f"avatar_{i:02d}" for i in range(1, 21)}
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,20}$")
 
 app = FastAPI(title="Wordplay API", version="1.0")
-app.mount("/avatars", StaticFiles(directory=str(AVATAR_DIR)),
-          name="avatars")
 
 
 # [BUOC 3] Cơ sở dữ liệu SQLite
@@ -89,6 +82,9 @@ def init_db():
                 ON scores(game, score DESC);
             """
         )
+        # Bản cũ lưu đường dẫn ảnh tải lên: bỏ đi để người dùng chọn avatar có sẵn
+        c.execute("UPDATE users SET avatar = NULL "
+                  "WHERE avatar LIKE \'/avatars/%\'")
 
 
 init_db()
@@ -123,6 +119,10 @@ def current_user(
 class Credentials(BaseModel):
     username: str
     password: str = Field(min_length=1, max_length=128)
+
+
+class AvatarIn(BaseModel):
+    avatar: str
 
 
 class ScoreIn(BaseModel):
@@ -221,27 +221,13 @@ def me(user=Depends(current_user)):
 
 
 @app.post("/me/avatar")
-async def upload_avatar(
-    file: UploadFile = File(...), user=Depends(current_user)
-):
-    ext = AVATAR_TYPES.get(file.content_type or "")
-    if ext is None:
-        raise HTTPException(415, "Avatar must be PNG, JPEG or WebP")
-    data = await file.read(MAX_AVATAR_BYTES + 1)
-    if len(data) > MAX_AVATAR_BYTES:
-        raise HTTPException(413, "Avatar larger than 2 MB")
-    name = f"{user['id']}_{secrets.token_hex(4)}.{ext}"
-    (AVATAR_DIR / name).write_bytes(data)
+def set_avatar(body: AvatarIn, user=Depends(current_user)):
+    if body.avatar not in AVATARS:
+        raise HTTPException(422, "Unknown avatar")
     with db() as c:
-        old = user["avatar"]
         c.execute("UPDATE users SET avatar = ? WHERE id = ?",
-                  (f"/avatars/{name}", user["id"]))
-    if old:
-        try:
-            (AVATAR_DIR / Path(old).name).unlink()
-        except OSError:
-            pass
-    return {"avatar": f"/avatars/{name}"}
+                  (body.avatar, user["id"]))
+    return {"avatar": body.avatar}
 
 
 # [BUOC 8] Gửi điểm và bảng xếp hạng

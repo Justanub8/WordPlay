@@ -9,13 +9,20 @@ import androidx.core.view.WindowCompat;
 /** Màn hình chọn chế độ chơi Boggle: Hằng ngày, Không giới hạn, Khó và Tính giờ (giống Wordle). */
 public class BoggleMainScreen extends AppCompatActivity {
 
+    /** Mỗi lần quay lại màn hình: cập nhật tổng điểm Rank và chuỗi thắng Daily. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ModeStats.show(this, "boggle", R.id.btn_boggle_unlimited, R.id.btn_boggle_daily);
+    }
+
     /** Chạy khi mở màn hình: nạp giao diện và gắn mỗi nút với một chế độ chơi. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_boggle_main_screen);
-        KeyboardAvoiding.apply(findViewById(R.id.main));
+        Utils.applySystemBars(findViewById(R.id.main));
 
         findViewById(R.id.btn_boggle_daily).setOnClickListener(v -> play("daily"));
         findViewById(R.id.btn_boggle_unlimited).setOnClickListener(v -> play("unlimited"));

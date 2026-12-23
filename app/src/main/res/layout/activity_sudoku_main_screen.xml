@@ -50,7 +50,7 @@
                 app:modeContainerColor="@color/mode_wordle_container"
                 app:modeLetter="D"
                 app:modeTitle="Daily Puzzle"
-                app:modeSubtitle="Same puzzle for everyone today" />
+                app:modeSubtitle="Solve it every day to build a streak" />
 
             <com.example.baitaplon.ModeCardView
                 android:id="@+id/btn_sudoku_unlimited"
@@ -59,9 +59,9 @@
                 android:layout_marginTop="@dimen/mode_card_spacing"
                 app:modeColor="@color/mode_scramble"
                 app:modeContainerColor="@color/mode_scramble_container"
-                app:modeLetter="U"
-                app:modeTitle="Unlimited"
-                app:modeSubtitle="No timer, get a new puzzle any time" />
+                app:modeLetter="R"
+                app:modeTitle="Rank Mode"
+                app:modeSubtitle="Get a high score to the leaderboard" />
 
             <com.example.baitaplon.ModeCardView
                 android:id="@+id/btn_sudoku_hard_mode"

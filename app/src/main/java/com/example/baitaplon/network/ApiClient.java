@@ -59,10 +59,4 @@ public final class ApiClient {
         }
         return service;
     }
-
-    /** Đổi đường dẫn tương đối của máy chủ ("/avatars/x.png") thành URL đầy đủ; null nếu không có. */
-    public static String absoluteUrl(String path) {
-        if (path == null || path.isEmpty()) return null;
-        return BASE_URL + (path.startsWith("/") ? path.substring(1) : path);
-    }
 }

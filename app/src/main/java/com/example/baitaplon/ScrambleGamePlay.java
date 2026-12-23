@@ -106,11 +106,13 @@ public class ScrambleGamePlay extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_scramble_game_play);
-        KeyboardAvoiding.apply(findViewById(R.id.main));
+        Utils.applySystemBars(findViewById(R.id.main));
 
         mode = getIntent().getStringExtra("gamemode");
         if (mode == null) mode = "daily";
-        minLength = mode.equals("hardmode") ? 5 : AppSettings.scrambleMinLetters(this);
+        // Hard: 5 chữ. Rank (unlimited): cố định 4 chữ cho công bằng. Còn lại theo Cài đặt.
+        minLength = mode.equals("hardmode") ? 5
+                : mode.equals("unlimited") ? 4 : AppSettings.scrambleMinLetters(this);
         maxLength = getResources().getInteger(R.integer.scramble_max_word_length);
 
         statusText = findViewById(R.id.scramble_status);
@@ -123,6 +125,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
         buildTypedTiles();
         buildKeyboard();
         btnPlayAgain.setOnClickListener(v -> {
+            if (!gameOver && !loading) reportScore(score());   // điểm của ván đang chơi dở vẫn được cộng
             scoreSent = false;
             startGame(new Random().nextLong(), new ArrayList<>(), new ArrayList<>(), fullTime());
         });
@@ -156,6 +159,13 @@ public class ScrambleGamePlay extends AppCompatActivity {
     }
 
     /** Chạy khi đóng màn hình: dừng bộ đếm giờ và luồng nền. */
+    /** Rời ván khi chưa tìm hết từ: vẫn gửi số điểm đang có lên bảng xếp hạng. */
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (isFinishing() && !gameOver) reportScore(score());
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -224,6 +234,7 @@ public class ScrambleGamePlay extends AppCompatActivity {
 
         // Hiện đủ mọi phím, những chữ không có trong các từ giấu sẽ xám và không bấm được
         updateKeys(false);
+        reportDailyWin();   // tiến độ khôi phục đã đủ thắng (ví dụ đăng nhập sau khi chơi)
 
         if (solvedCount() == targets.size()) {
             endGame(false);   // câu đố Hằng ngày đã giải xong từ trước trong hôm nay
@@ -543,6 +554,14 @@ public class ScrambleGamePlay extends AppCompatActivity {
         // seed của ván Hằng ngày chính là ngày hôm nay
         Utils.saveDaily(this, "scramble", seed, "daily_solved", solvedAsList());
         Utils.saveDaily(this, "scramble", seed, "daily_bonus", bonus);
+        reportDailyWin();
+    }
+
+    /** Tìm được một nửa số từ giấu là thắng ngày hôm đó. */
+    private void reportDailyWin() {
+        if (mode.equals("daily") && !targets.isEmpty() && solvedCount() * 2 >= targets.size()) {
+            ScoreReporter.reportDaily(this, "scramble", seed, score());
+        }
     }
 
     /** Đọc một danh sách đã lưu của ván Hằng ngày hôm nay (rỗng nếu hôm nay chưa chơi). */

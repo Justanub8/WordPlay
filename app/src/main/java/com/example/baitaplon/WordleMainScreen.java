@@ -13,13 +13,20 @@ import com.google.android.material.card.MaterialCardView;
 /** Màn hình chọn chế độ chơi Wordle: Hằng ngày, Không giới hạn, Khó và Tính giờ. */
 public class WordleMainScreen extends AppCompatActivity {
 
+    /** Mỗi lần quay lại màn hình: cập nhật tổng điểm Rank và chuỗi thắng Daily. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        ModeStats.show(this, "wordle", R.id.btn_wordle_unlimited, R.id.btn_wordle_daily);
+    }
+
     /** Chạy khi mở màn hình: nạp giao diện và gắn mỗi nút với một chế độ chơi. */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_wordle_main_screen);
-        KeyboardAvoiding.apply(findViewById(R.id.main));
+        Utils.applySystemBars(findViewById(R.id.main));
         MaterialCardView btnWordleDaily = findViewById(R.id.btn_wordle_daily);
         MaterialCardView btnWordleUnlimited = findViewById(R.id.btn_wordle_unlimited);
         MaterialCardView btnWordleHardMode = findViewById(R.id.btn_wordle_hard_mode);

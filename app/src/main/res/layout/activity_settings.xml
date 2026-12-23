@@ -314,7 +314,7 @@
 
                     <TextView
                         style="@style/SettingsRowSubtitle"
-                        android:text="Hard mode always uses 5 letters" />
+                        android:text="Hard mode always uses 5 letters, Rank mode 4" />
 
                     <com.google.android.material.button.MaterialButtonToggleGroup
                         android:id="@+id/settings_scramble_min_group"
@@ -412,7 +412,7 @@
 
                     <TextView
                         style="@style/SettingsRowSubtitle"
-                        android:text="Hard mode always uses 5 letters" />
+                        android:text="Hard mode always uses 5 letters, Rank mode 4" />
 
                     <com.google.android.material.button.MaterialButtonToggleGroup
                         android:id="@+id/settings_boggle_min_group"
@@ -435,46 +435,6 @@
                             android:tag="4"
                             android:text="4 letters" />
                     </com.google.android.material.button.MaterialButtonToggleGroup>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- ==================================================================== -->
-            <!-- ============ Data                                         ============ -->
-            <!-- ==================================================================== -->
-            <TextView
-                android:id="@+id/settings_section_data"
-                style="@style/SettingsSectionTitle"
-                android:text="Data" />
-
-            <com.google.android.material.card.MaterialCardView style="@style/SettingsCard">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="@dimen/card_padding">
-
-                    <TextView
-                        style="@style/SettingsRowTitle"
-                        android:text="Today's Daily puzzles" />
-
-                    <TextView
-                        style="@style/SettingsRowSubtitle"
-                        android:text="Clears today's progress in every game, so the Daily puzzles start over" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/settings_btn_reset_daily"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/touch_target_min"
-                        android:layout_marginTop="@dimen/space_md"
-                        android:fontFamily="@font/nunito_bold"
-                        android:text="Reset today's progress"
-                        android:textColor="@color/md_error"
-                        android:textSize="@dimen/text_label_large"
-                        app:cornerRadius="@dimen/corner_full"
-                        app:strokeColor="@color/md_error"
-                        app:strokeWidth="@dimen/stroke_thin" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -509,11 +469,10 @@
                         android:layout_marginTop="@dimen/space_lg"
                         android:text="Made by" />
 
-                    <!-- Put your team members' names here -->
                     <TextView
                         android:id="@+id/settings_team"
                         style="@style/SettingsRowSubtitle"
-                        android:text="Team member names" />
+                        android:text="Nguyễn Bảo Tuấn, Hoàng Hải Đăng, Hà Doãn Quân" />
 
                     <TextView
                         style="@style/SettingsRowTitle"

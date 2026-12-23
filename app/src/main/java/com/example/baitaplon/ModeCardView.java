@@ -18,6 +18,8 @@ import com.google.android.material.card.MaterialCardView;
  */
 public class ModeCardView extends MaterialCardView {
 
+    private CharSequence description;   // mô tả khai báo trong XML
+
     public ModeCardView(Context context) {
         this(context, null);
     }
@@ -43,9 +45,15 @@ public class ModeCardView extends MaterialCardView {
             arrow.setTextColor(color);
             letter.setText(a.getString(R.styleable.ModeCardView_modeLetter));
             ((TextView) findViewById(R.id.mode_title)).setText(a.getString(R.styleable.ModeCardView_modeTitle));
-            ((TextView) findViewById(R.id.mode_subtitle)).setText(a.getString(R.styleable.ModeCardView_modeSubtitle));
+            description = a.getString(R.styleable.ModeCardView_modeSubtitle);
+            ((TextView) findViewById(R.id.mode_subtitle)).setText(description);
         } finally {
             a.recycle();
         }
+    }
+
+    /** Thêm một dòng thống kê dưới mô tả (tổng điểm, chuỗi thắng); null thì chỉ còn mô tả. */
+    public void setStat(@Nullable String stat) {
+        ((TextView) findViewById(R.id.mode_subtitle)).setText(stat == null ? description : description + "\n" + stat);
     }
 }

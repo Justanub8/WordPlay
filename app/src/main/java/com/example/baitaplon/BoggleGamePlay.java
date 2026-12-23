@@ -34,6 +34,7 @@ import java.util.concurrent.Executors;
  */
 public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.Listener {
 
+    private static final int DAILY_WIN_WORDS = 5;      // tìm đủ ngần này từ là thắng ngày hôm đó
     private static final int MIN_WORDS_ON_BOARD = 5;   // mỗi bảng có từ 5 đến BoggleBoard.MAX_WORDS (10) từ
 
     // Các view
@@ -75,13 +76,15 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_boggle_game_play);
-        KeyboardAvoiding.apply(findViewById(R.id.main));
+        Utils.applySystemBars(findViewById(R.id.main));
 
         mode = getIntent().getStringExtra("gamemode");
         if (mode == null) mode = "daily";
 
         size = getResources().getInteger(R.integer.boggle_grid_size);
-        minLength = mode.equals("hardmode") ? 5 : AppSettings.boggleMinLetters(this);
+        // Hard: 5 chữ. Rank (unlimited): cố định 4 chữ cho công bằng. Còn lại theo Cài đặt.
+        minLength = mode.equals("hardmode") ? 5
+                : mode.equals("unlimited") ? 4 : AppSettings.boggleMinLetters(this);
 
         grid = findViewById(R.id.boggle_grid);
         statusText = findViewById(R.id.boggle_status);
@@ -92,6 +95,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
 
         grid.setListener(this);
         btnPlayAgain.setOnClickListener(v -> {
+            if (!gameOver && !loading) reportScore(score());   // điểm của ván đang chơi dở vẫn được cộng
             scoreSent = false;
             startGame(new Random().nextLong(), new ArrayList<>(), fullTime());
         });
@@ -123,6 +127,13 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
     }
 
     /** Chạy khi đóng màn hình: dừng bộ đếm giờ và luồng nền. */
+    /** Rời ván khi chưa tìm hết từ: vẫn gửi số điểm đang có lên bảng xếp hạng. */
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (isFinishing() && !gameOver) reportScore(score());
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -180,6 +191,8 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
             if (allWords.contains(word) && path != null && !found.contains(word)) addFoundWord(word, path);
         }
 
+        reportDailyWin();   // tiến độ khôi phục đã đủ thắng (ví dụ đăng nhập sau khi chơi)
+
         if (!allWords.isEmpty() && found.size() == allWords.size()) {
             endGame(false);   // ván Hằng ngày đã tìm đủ từ từ trước trong hôm nay
             return;
@@ -193,6 +206,12 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         }
         grid.setLocked(false);
         updateStatus();
+    }
+
+    private void reportDailyWin() {
+        if (mode.equals("daily") && found.size() >= DAILY_WIN_WORDS) {
+            ScoreReporter.reportDaily(this, "boggle", seed, score());
+        }
     }
 
     /** Trong lúc kéo: hiện các chữ đang chọn phía trên bảng. */
@@ -219,7 +238,10 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         } else {
             addFoundWord(word, path);
             Utils.showMessage(messageText, "+" + points(word) + "  " + word, R.color.success);
-            if (mode.equals("daily")) saveDailyFound();
+            if (mode.equals("daily")) {
+                saveDailyFound();
+                reportDailyWin();
+            }
             updateStatus();
             if (found.size() == allWords.size()) endGame(false);   // đã tìm đủ mọi từ trên bảng
         }

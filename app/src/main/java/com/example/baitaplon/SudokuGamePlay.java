@@ -8,6 +8,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -68,7 +69,7 @@ public class SudokuGamePlay extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_sudoku_game_play);
-        KeyboardAvoiding.apply(findViewById(R.id.main));
+        Utils.applySystemBars(findViewById(R.id.main));
 
         mode = getIntent().getStringExtra("gamemode");
         if (mode == null) mode = "daily";
@@ -78,6 +79,11 @@ public class SudokuGamePlay extends AppCompatActivity {
         btnPlayAgain = findViewById(R.id.btn_sudoku_play_again);
 
         buildKeyboard();
+        // Vùng chứa bảng đổi chiều cao (thông báo, nút ván mới, thanh hệ thống) thì chỉnh lại cỡ ô
+        View boardArea = findViewById(R.id.sudoku_board_area);
+        boardArea.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            if (b - t != oldB - oldT || r - l != oldR - oldL) v.post(this::resizeCells);
+        });
         findViewById(R.id.btn_sudoku_check).setOnClickListener(v -> check());
         findViewById(R.id.btn_sudoku_hint).setOnClickListener(v -> hint());
         btnPlayAgain.setOnClickListener(v -> {
@@ -149,7 +155,7 @@ public class SudokuGamePlay extends AppCompatActivity {
     private TextView makeKey(String label, boolean action, View.OnClickListener onClick) {
         int gap = getResources().getDimensionPixelSize(R.dimen.key_gap) / 2;
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                0, getResources().getDimensionPixelSize(R.dimen.key_height), 1f);
+                0, getResources().getDimensionPixelSize(R.dimen.touch_target_min), 1f);
         params.setMargins(gap, 0, gap, 0);
 
         GradientDrawable background = new GradientDrawable();
@@ -218,12 +224,6 @@ public class SudokuGamePlay extends AppCompatActivity {
         grid.removeAllViews();
 
         int thin = Utils.dp(this, 1), thick = Utils.dp(this, 3);
-        int available = Math.min(getResources().getDisplayMetrics().widthPixels,
-                getResources().getDimensionPixelSize(R.dimen.content_max_width))
-                - 2 * getResources().getDimensionPixelSize(R.dimen.screen_margin_horizontal)
-                - 2 * getResources().getDimensionPixelSize(R.dimen.space_sm);
-        int size = (available - 6 * thin - 2 * thick) / N;
-        size = Math.max(size - 2, Utils.dp(this, 24));
         Typeface font = ResourcesCompat.getFont(this, R.font.nunito_extrabold);
 
         for (int r = 0; r < N; r++) {
@@ -231,17 +231,42 @@ public class SudokuGamePlay extends AppCompatActivity {
                 TextView cell = new TextView(this);
                 cell.setGravity(Gravity.CENTER);
                 cell.setIncludeFontPadding(false);
-                cell.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * 0.55f);
                 if (font != null) cell.setTypeface(font);
                 GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(r), GridLayout.spec(c));
-                lp.width = size;
-                lp.height = size;
                 lp.setMargins(c % 3 == 0 && c > 0 ? thick : thin, r % 3 == 0 && r > 0 ? thick : thin, thin, thin);
                 cell.setLayoutParams(lp);
                 final int row = r, col = c;
                 cell.setOnClickListener(v -> onCellTapped(row, col));
                 cells[r][c] = cell;
                 grid.addView(cell);
+            }
+        }
+        resizeCells();
+    }
+
+    /** Cỡ ô theo chiều hẹp hơn: bề ngang màn hình hoặc chiều cao còn lại cho bảng. */
+    private void resizeCells() {
+        if (cells[0][0] == null) return;
+        int thin = Utils.dp(this, 1), thick = Utils.dp(this, 3);
+        int padding = 2 * getResources().getDimensionPixelSize(R.dimen.space_sm);
+        int available = Math.min(getResources().getDisplayMetrics().widthPixels,
+                getResources().getDimensionPixelSize(R.dimen.content_max_width))
+                - 2 * getResources().getDimensionPixelSize(R.dimen.screen_margin_horizontal)
+                - padding;
+        View boardArea = findViewById(R.id.sudoku_board_area);
+        if (boardArea.getHeight() > 0) {
+            available = Math.min(available, boardArea.getHeight() - padding);
+        }
+        // Trừ toàn bộ lề: 9 ô có 2 lề mỏng mỗi ô, riêng 2 đường chia khối dùng lề dày
+        int size = Math.max((available - 16 * thin - 2 * thick) / N, 1);
+        for (TextView[] line : cells) {
+            for (TextView cell : line) {
+                ViewGroup.LayoutParams lp = cell.getLayoutParams();
+                if (lp.width == size) continue;
+                lp.width = size;
+                lp.height = size;
+                cell.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * 0.55f);
+                cell.setLayoutParams(lp);
             }
         }
     }
@@ -330,6 +355,7 @@ public class SudokuGamePlay extends AppCompatActivity {
         solved = true;
         gameOver = true;
         reportScore(countBlank() * 10);   // 10 điểm cho mỗi ô trống đã giải
+        if (mode.equals("daily")) ScoreReporter.reportDaily(this, "sudoku", seed, countBlank() * 10);
         stopTimer();
         String message = "Solved! 🎉";
         if (mode.equals("daily")) {

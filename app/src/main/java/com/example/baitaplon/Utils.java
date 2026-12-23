@@ -1,5 +1,9 @@
 package com.example.baitaplon;
 
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.graphics.Insets;
+import android.view.View;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.CountDownTimer;
@@ -40,6 +44,19 @@ public class Utils {
         return (now + TimeZone.getDefault().getOffset(now)) / 86_400_000L;
     }
 
+    /**
+     * Ứng dụng vẽ tràn viền nên phải tự chừa chỗ cho thanh trạng thái, thanh điều hướng và
+     * tai thỏ. Không tính bàn phím.
+     */
+    public static void applySystemBars(View root) {
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
+    }
+
     /** Đổi đơn vị dp sang pixel theo mật độ điểm ảnh của màn hình. */
     public static int dp(Context context, int value) {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
@@ -59,7 +76,7 @@ public class Utils {
     /** Đổi mã chế độ chơi sang tên hiển thị, ví dụ "hardmode" -> "Hard mode". */
     public static String modeName(String mode) {
         switch (mode) {
-            case "unlimited": return "Unlimited";
+            case "unlimited": return "Rank";
             case "hardmode": return "Hard mode";
             case "timed": return "Timed";
             default: return "Daily";

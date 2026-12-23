@@ -37,12 +37,12 @@
                 android:textSize="@dimen/text_headline_medium" />
 
             <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/account_avatar"
+                android:id="@+id/account_letter"
                 android:layout_width="96dp"
                 android:layout_height="96dp"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="@dimen/space_xl"
-                android:contentDescription="Avatar"
+                android:contentDescription="Player initial"
                 android:scaleType="centerCrop"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Wordplay.Circle" />
 
@@ -67,16 +67,6 @@
                 android:text="Log in to save your scores online"
                 android:textColor="@color/md_on_surface_variant"
                 android:textSize="@dimen/text_body_medium" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/account_change_avatar"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:fontFamily="@font/nunito"
-                android:text="Change photo"
-                android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/account_settings"

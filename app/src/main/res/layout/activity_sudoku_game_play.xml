@@ -8,32 +8,26 @@
     android:background="@color/md_background"
     tools:context=".SudokuGamePlay">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/sudoku_scroll"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:fillViewport="true"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintWidth_max="@dimen/content_max_width">
-
+        <!-- Fits one screen, no scrolling: the board takes whatever height is left -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_max="@dimen/content_max_width"
             android:orientation="vertical"
             android:paddingStart="@dimen/screen_margin_horizontal"
-            android:paddingTop="@dimen/space_xxl"
+            android:paddingTop="@dimen/space_sm"
             android:paddingEnd="@dimen/screen_margin_horizontal"
-            android:paddingBottom="@dimen/screen_margin_vertical">
+            android:paddingBottom="@dimen/space_sm">
 
             <!-- ============ Title ============ -->
             <TextView
                 android:id="@+id/sudoku_main_screen_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xl"
                 android:fontFamily="@font/nunito_extrabold"
                 android:gravity="center"
                 android:text="S U D O K U"
@@ -55,35 +49,42 @@
 
 
             <!-- ============ Board: 9 x 9 cells, filled in from Java ============ -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="@dimen/space_xl"
-                app:cardBackgroundColor="@color/md_outline_variant"
-                app:cardCornerRadius="@dimen/mode_card_corner_radius"
-                app:cardElevation="@dimen/elevation_level0"
-                app:contentPadding="@dimen/space_sm"
-                app:strokeWidth="0dp">
+            <FrameLayout
+                android:id="@+id/sudoku_board_area"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="@dimen/space_sm"
+                android:layout_weight="1">
 
-                <GridLayout
-                    android:id="@+id/sudoku_grid"
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:columnCount="9"
-                    android:rowCount="9" />
-            </com.google.android.material.card.MaterialCardView>
+                    app:cardBackgroundColor="@color/md_outline_variant"
+                    app:cardCornerRadius="@dimen/mode_card_corner_radius"
+                    app:cardElevation="@dimen/elevation_level0"
+                    app:contentPadding="@dimen/space_sm"
+                    app:strokeWidth="0dp">
+
+                    <GridLayout
+                        android:id="@+id/sudoku_grid"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:columnCount="9"
+                        android:rowCount="9" />
+                </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
             <!-- Hints while playing, and the result when the game ends -->
             <TextView
                 android:id="@+id/sudoku_message"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginTop="@dimen/space_xs"
                 android:fontFamily="@font/nunito"
                 android:gravity="center"
-                android:minHeight="@dimen/touch_target_min"
+                android:minHeight="@dimen/space_xl"
                 android:textColor="@color/md_on_background"
                 android:textSize="@dimen/text_body_large"
                 android:textStyle="bold"
@@ -101,13 +102,13 @@
                 android:id="@+id/sudoku_help_buttons"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
+                android:layout_marginTop="@dimen/space_sm"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_sudoku_check"
                     android:layout_width="0dp"
-                    android:layout_height="@dimen/button_height_large"
+                    android:layout_height="@dimen/touch_target_min"
                     android:layout_weight="1"
                     android:backgroundTint="@color/mode_sudoku"
                     android:fontFamily="@font/nunito"
@@ -120,7 +121,7 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_sudoku_hint"
                     android:layout_width="0dp"
-                    android:layout_height="@dimen/button_height_large"
+                    android:layout_height="@dimen/touch_target_min"
                     android:layout_marginStart="@dimen/space_sm"
                     android:layout_weight="1"
                     android:backgroundTint="@color/mode_sudoku"
@@ -135,7 +136,7 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_sudoku_play_again"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/button_height_large"
+                android:layout_height="@dimen/touch_target_min"
                 android:layout_marginTop="@dimen/space_sm"
                 android:backgroundTint="@color/mode_sudoku"
                 android:fontFamily="@font/nunito"
@@ -146,6 +147,5 @@
                 android:visibility="gone"
                 app:cornerRadius="@dimen/corner_full" />
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

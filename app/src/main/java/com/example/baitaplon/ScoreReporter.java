@@ -11,16 +11,25 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Gửi điểm của ván vừa xong lên máy chủ. Chỉ gửi khi đã đăng nhập và điểm > 0; lỗi mạng bị bỏ
- * qua vì trò chơi phải chạy bình thường khi không có mạng hoặc khi chơi với tư cách khách.
- * Ván Hằng ngày kèm mã ngày để máy chủ chỉ giữ điểm cao nhất mỗi ngày, gửi lại không bị tính đôi.
+ * Gửi kết quả lên máy chủ khi đã đăng nhập; lỗi mạng bị bỏ qua vì trò chơi phải chạy bình
+ * thường khi không có mạng hoặc khi chơi với tư cách khách. Chỉ Rank Mode (điểm) và Daily
+ * (chuỗi thắng) được gửi.
  */
 public final class ScoreReporter {
     private ScoreReporter() {}
 
-    public static void report(final Context context, String game, String mode, int score) {
-        if (score <= 0 || !SessionManager.isLoggedIn(context)) return;
-        Long day = mode.equals("daily") ? Utils.getToday() : null;
+    /** Điểm của một ván Rank Mode. Các chế độ khác không gửi điểm. */
+    public static void report(Context context, String game, String mode, int score) {
+        if (mode.equals("unlimited") && score > 0) send(context, game, mode, score, null);
+    }
+
+    /** Kết quả ván Daily để tính chuỗi thắng: score > 0 là thắng, 0 là thua. */
+    public static void reportDaily(Context context, String game, long day, int score) {
+        send(context, game, "daily", score, day);
+    }
+
+    private static void send(final Context context, String game, String mode, int score, Long day) {
+        if (!SessionManager.isLoggedIn(context)) return;
         ApiClient.api(context).submitScore(new ScoreRequest(game, mode, score, day))
                 .enqueue(new Callback<ResponseBody>() {
                     @Override

@@ -21,7 +21,7 @@ public class Settings extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_settings);
-        KeyboardAvoiding.apply(findViewById(R.id.main));
+        Utils.applySystemBars(findViewById(R.id.main));
         prefs = AppSettings.prefs(this);
 
         // Giao diện sáng / tối / theo hệ thống
