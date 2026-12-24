@@ -20,14 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Màn hình chơi Sudoku 9x9. Bấm một ô để chọn rồi bấm số 1-9 trên bàn phím để điền.
- * Các chế độ (nhận từ ModeSelectActivity): "daily", "unlimited", "hardmode", "timed".
- * - daily: ván của hôm nay (cùng một ván cho mọi người), tiến độ được lưu trong ngày.
- * - unlimited: ván ngẫu nhiên, chơi lại không giới hạn.
- * - hardmode: nhiều ô trống hơn và không có nút Kiểm tra, Gợi ý.
- * - timed: ván ngẫu nhiên, phải giải xong trước khi hết giờ.
- */
+/** Màn hình chơi Sudoku 9x9 (4 chế độ: daily, unlimited/Rank, hardmode, timed). */
 public class SudokuGamePlay extends AppCompatActivity {
     private static final int N = SudokuGenerator.N;
     private static final int BLANKS_NORMAL = 45;
@@ -56,18 +49,16 @@ public class SudokuGamePlay extends AppCompatActivity {
 
     // ===================== Khởi tạo =====================
 
-    /**
-     * Chạy khi mở màn hình: đọc chế độ chơi, dựng bàn phím số và nút bấm, rồi bắt đầu ván:
-     * tiếp tục ván cũ nếu màn hình vừa xoay, ván của hôm nay nếu là chế độ Hằng ngày, hoặc
-     * một ván ngẫu nhiên.
-     */
+    /** Khởi tạo màn hình, dựng bàn phím/lưới và bắt đầu ván (xoay máy / Daily / ván mới). */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Bật vẽ tràn viền rồi gọi applySystemBars để tự chừa chỗ cho tai thỏ và thanh điều hướng
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_sudoku_game_play);
         Utils.applySystemBars(findViewById(R.id.main));
 
+        // Đọc chế độ chơi được truyền từ ModeSelectActivity (nếu thiếu thì mặc định là daily)
         mode = getIntent().getStringExtra("gamemode");
         if (mode == null) mode = "daily";
 
@@ -75,29 +66,36 @@ public class SudokuGamePlay extends AppCompatActivity {
         messageText = findViewById(R.id.sudoku_message);
         btnPlayAgain = findViewById(R.id.btn_sudoku_play_again);
 
+        // Dựng động bàn phím số 1-9 + phím xóa
         buildKeyboard();
+        // Bảo TileGrid: tự co giãn 81 ô sao cho vừa khít khung sudoku_board_area, cỡ chữ = 55% cạnh ô
         ((TileGrid) findViewById(R.id.sudoku_grid))
                 .fitInto(findViewById(R.id.sudoku_board_area), Integer.MAX_VALUE, 0.55f);
+
+        // Gắn sự kiện cho các nút Kiểm tra, Gợi ý và Chơi ván mới
         findViewById(R.id.btn_sudoku_check).setOnClickListener(v -> check());
         findViewById(R.id.btn_sudoku_hint).setOnClickListener(v -> hint());
         btnPlayAgain.setOnClickListener(v -> {
-            scoreSent = false;
+            scoreSent = false;                      // reset cờ để ván mới được phép gửi điểm
             startPuzzle(new Random().nextLong(), null, fullTime());
         });
-        // Chế độ Khó: không có nút trợ giúp
+        // Chế độ Khó: ẩn hoàn toàn 2 nút Check và Hint
         if (mode.equals("hardmode")) findViewById(R.id.sudoku_help_buttons).setVisibility(View.GONE);
 
+        // Chọn nguồn dữ liệu để bắt đầu ván (3 trường hợp: xoay màn hình / Daily / ván mới ngẫu nhiên)
         if (savedInstanceState != null) {
             scoreSent = savedInstanceState.getBoolean("scoreSent");
-            // Màn hình vừa xoay: chơi tiếp ván cũ
+            // Màn hình vừa xoay: chơi tiếp ván cũ từ seed và các số đã điền
             startPuzzle(savedInstanceState.getLong("seed"), savedInstanceState.getStringArray("entries"),
                     savedInstanceState.getLong("timeLeft"));
             selRow = savedInstanceState.getInt("selRow");
             selCol = savedInstanceState.getInt("selCol");
             refresh();
         } else if (mode.equals("daily")) {
+            // Chế độ Daily: dùng mã ngày hôm nay làm seed -> mọi người nhận cùng 1 đề, và nạp tiến độ hôm nay
             startPuzzle(Utils.getToday(), loadDailyEntries(), fullTime());
         } else {
+            // Rank / Hard / Timed: sinh đề ngẫu nhiên mới
             startPuzzle(new Random().nextLong(), null, fullTime());
         }
     }
@@ -135,6 +133,8 @@ public class SudokuGamePlay extends AppCompatActivity {
             if (r > 0) rowParams.topMargin = rowGap;
             row.setLayoutParams(rowParams);
 
+//           Hàng 0 (r == 0): Tạo 5 phím số 1, 2, 3, 4, 5 → bấm vào gọi typeDigit(digit).
+//           Hàng 1 (r == 1): Tạo 4 phím số 6, 7, 8, 9 + 1 phím xóa "⌫" → bấm vào gọi erase()
             int from = r == 0 ? 1 : 6, to = r == 0 ? 5 : 9;
             for (int d = from; d <= to; d++) {
                 final int digit = d;
@@ -145,13 +145,15 @@ public class SudokuGamePlay extends AppCompatActivity {
         }
     }
 
-    /** Tạo một phím: phím số (action = false) hoặc phím chức năng (action = true). */
+    /** Tạo một phím: phím số (action = false) hoặc phím chức năng xóa (action = true). */
     private TextView makeKey(String label, boolean action, View.OnClickListener onClick) {
         int gap = getResources().getDimensionPixelSize(R.dimen.key_gap) / 2;
+        // width = 0, weight = 1f -> 5 phím trên cùng 1 hàng tự chia đều 100% chiều ngang
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 0, getResources().getDimensionPixelSize(R.dimen.touch_target_min), 1f);
         params.setMargins(gap, 0, gap, 0);
 
+        // Vẽ nền bo góc (phím số màu sáng, phím xóa màu nổi hơn) và lấy hiệu ứng gợn sóng khi bấm
         GradientDrawable background = new GradientDrawable();
         background.setColor(getColor(action ? R.color.key_action_background : R.color.key_background));
         background.setCornerRadius(getResources().getDimension(R.dimen.key_corner));
@@ -174,25 +176,25 @@ public class SudokuGamePlay extends AppCompatActivity {
 
     // ===================== Bắt đầu ván =====================
 
-    /**
-     * Bắt đầu ván sinh từ seed, điền sẵn các số trong saved (nếu có, '.' là ô trống) và đặt
-     * thời gian còn lại là timeMs. Nếu bảng đã giải xong thì kết thúc ván ngay.
-     */
+    /** Bắt đầu ván mới từ seed, khôi phục số đã điền (nếu có) và vẽ lại lưới. */
     private void startPuzzle(long newSeed, String[] saved, long timeMs) {
         stopTimer();
         seed = newSeed;
+        // Gọi SudokuGenerator sinh đề: Hard Mode đục 54 ô trống, các chế độ khác đục 45 ô
         puzzle = SudokuGenerator.generate(seed, mode.equals("hardmode") ? BLANKS_HARD : BLANKS_NORMAL);
         solved = false;
         gameOver = false;
         timeLeftMs = timeMs;
         selRow = 0;
         selCol = 0;
+
+        // Nạp số đề cho sẵn vào mảng entries[][]; nếu có tiến độ cũ (xoay máy hoặc Daily) thì khôi phục luôn
         for (int r = 0; r < N; r++) {
             for (int c = 0; c < N; c++) {
                 wrong[r][c] = false;
                 entries[r][c] = puzzle.givens[r][c];
                 if (!isGiven(r, c) && saved != null && saved[r].charAt(c) != '.') {
-                    entries[r][c] = saved[r].charAt(c) - '0';
+                    entries[r][c] = saved[r].charAt(c) - '0';   // đổi ký tự '1'..'9' sang số nguyên 1..9
                 }
             }
         }
@@ -201,6 +203,7 @@ public class SudokuGamePlay extends AppCompatActivity {
         Utils.showMessage(messageText, "Tap a cell, then pick a number", R.color.md_on_surface_variant);
         refresh();
 
+        // Nếu mở lại ván Daily đã giải xong từ trước -> báo thắng ngay; ngược lại nếu là Timed thì bật đồng hồ
         if (isFull() && matchesSolution()) {
             win();
         } else if (mode.equals("timed")) {
@@ -208,11 +211,12 @@ public class SudokuGamePlay extends AppCompatActivity {
         }
     }
 
+    /** Trả về true nếu ô (r, c) là số đề bài cho sẵn (người chơi không được sửa/xóa). */
     private boolean isGiven(int r, int c) {
         return puzzle.givens[r][c] != 0;
     }
 
-    /** Dựng lại lưới 9x9; đường kẻ giữa các khối 3x3 dày hơn đường kẻ giữa các ô. */
+    /** Dựng lại lưới 9x9 bằng TileGrid (khe ô thường 1dp, khe chia khối 3x3 dày 3dp) và gắn click cho 81 ô. */
     private void buildGrid() {
         TileGrid grid = findViewById(R.id.sudoku_grid);
         TextView[][] built = grid.build(N, N, R.style.TileSudoku, Utils.dp(this, 1), 3, Utils.dp(this, 3));
@@ -227,6 +231,7 @@ public class SudokuGamePlay extends AppCompatActivity {
 
     // ===================== Chọn ô và điền số =====================
 
+    /** Khi người chơi chạm vào ô (r, c): lưu lại tọa độ ô đang chọn rồi tô sáng lại cả bảng. */
     private void onCellTapped(int r, int c) {
         if (gameOver) return;
         selRow = r;
@@ -234,18 +239,18 @@ public class SudokuGamePlay extends AppCompatActivity {
         refresh();
     }
 
-    /** Điền số vào ô đang chọn (bỏ qua ô cho sẵn). */
+    /** Điền số vào ô đang chọn (bỏ qua nếu hết ván hoặc là ô đề cho sẵn). */
     private void typeDigit(int digit) {
         if (gameOver || isGiven(selRow, selCol)) return;
-        entries[selRow][selCol] = digit;
-        wrong[selRow][selCol] = false;
+        entries[selRow][selCol] = digit;            // ghi số mới vào mảng dữ liệu
+        wrong[selRow][selCol] = false;              // xóa dấu đỏ báo sai (nếu trước đó bấm Check bị sai)
         Utils.showMessage(messageText, "", R.color.md_on_background);
-        saveDailyEntries();
-        refresh();
-        if (isFull() && matchesSolution()) win();
+        saveDailyEntries();                         // nếu là Daily thì lưu ngay tiến độ vào máy
+        refresh();                                  // vẽ lại bảng để hiện số vừa điền
+        if (isFull() && matchesSolution()) win();   // đã điền kín 81 ô và đúng hết -> THẮNG!
     }
 
-    /** Xóa số ở ô đang chọn (bỏ qua ô cho sẵn). */
+    /** Xóa số ở ô đang chọn về 0 (bỏ qua ô đề cho sẵn). */
     private void erase() {
         if (gameOver || isGiven(selRow, selCol)) return;
         entries[selRow][selCol] = 0;
@@ -273,6 +278,7 @@ public class SudokuGamePlay extends AppCompatActivity {
     /** Đánh dấu đỏ những ô đã điền sai. Không dùng được ở chế độ Khó. */
     private void check() {
         if (gameOver || mode.equals("hardmode")) return;
+        // Quét cả 81 ô: ô nào đã điền (!= 0) mà khác đáp án -> đánh dấu sai và đếm số lỗi
         int bad = 0;
         for (int r = 0; r < N; r++) {
             for (int c = 0; c < N; c++) {
@@ -284,32 +290,30 @@ public class SudokuGamePlay extends AppCompatActivity {
             Utils.showMessage(messageText, "No mistakes so far", R.color.success);
         } else {
             Utils.showMessage(messageText, bad + (bad == 1 ? " cell is wrong" : " cells are wrong"), R.color.md_error);
+            // Nếu bật rung trong Cài đặt thì rung nhẹ báo hiệu có ô sai
             if (AppSettings.vibrationOn(this)) {
                 findViewById(R.id.main).performHapticFeedback(HapticFeedbackConstants.REJECT);
             }
         }
-        refresh();
+        refresh();                                  // vẽ lại bảng để tô đỏ chữ ở các ô sai
     }
 
     /** Điền đúng số cho ô đang chọn. Không dùng được ở chế độ Khó. */
     private void hint() {
         if (gameOver || mode.equals("hardmode") || isGiven(selRow, selCol)) return;
-        entries[selRow][selCol] = puzzle.solution[selRow][selCol];
+        entries[selRow][selCol] = puzzle.solution[selRow][selCol]; // lấy thẳng số đúng từ lời giải
         wrong[selRow][selCol] = false;
         saveDailyEntries();
         refresh();
-        if (isFull() && matchesSolution()) win();
+        if (isFull() && matchesSolution()) win();   // nếu gợi ý trúng ô cuối cùng thì thắng luôn
     }
 
-    /**
-     * Thắng: dừng đồng hồ và hiện thông báo. Chế độ Hằng ngày hẹn quay lại ngày mai, các chế
-     * độ khác hiện nút ván mới.
-     */
+    /** Thắng: gửi điểm/streak, dừng đồng hồ và hiện thông báo. */
     private void win() {
         solved = true;
         gameOver = true;
-        reportScore(countBlank() * 10);   // 10 điểm cho mỗi ô trống đã giải
-        if (mode.equals("daily")) ScoreReporter.reportDaily(this, "sudoku", seed, countBlank() * 10);
+        reportScore(countBlank() * 10);   // 10 điểm cho mỗi ô trống đã giải, nếu là Rank Mode -> gửi 450 điểm lên server
+        if (mode.equals("daily")) ScoreReporter.reportDaily(this, "sudoku", seed, countBlank() * 10); // nếu là Daily -> báo server hôm nay đã thắng để +1 streak!
         stopTimer();
         String message = "Solved! 🎉";
         if (mode.equals("daily")) {
@@ -410,22 +414,27 @@ public class SudokuGamePlay extends AppCompatActivity {
         Utils.showStatus(statusText, mode, countFilled() + "/" + countBlank() + " filled", timeLeftMs);
     }
 
-    /** Vẽ lại các ô: tô sáng hàng, cột, khối của ô chọn và các ô cùng số; rồi cập nhật trạng thái. */
+    /** Vẽ lại cả 81 ô: tô sáng ô chọn, các ô cùng số, các ô đồng hàng/cột/khối 3x3; rồi cập nhật trạng thái. */
     private void refresh() {
         int stroke = getResources().getDimensionPixelSize(R.dimen.wordle_tile_stroke);
-        int selValue = entries[selRow][selCol];
+        int selValue = entries[selRow][selCol];     // chữ số nằm trong ô đang chọn (0 nếu đang chọn ô trống)
         for (int r = 0; r < N; r++) {
             for (int c = 0; c < N; c++) {
                 TextView cell = cells[r][c];
                 boolean selected = !gameOver && r == selRow && c == selCol;
+                // peer = ô nằm cùng hàng, cùng cột, hoặc cùng khối 3x3 với ô đang chọn
                 boolean peer = !gameOver && (r == selRow || c == selCol
                         || (r / 3 == selRow / 3 && c / 3 == selCol / 3));
+                // sameDigit = ô có cùng chữ số với ô đang chọn (giúp nhìn nhanh vị trí các số giống nhau)
                 boolean sameDigit = !gameOver && selValue != 0 && entries[r][c] == selValue;
+
+                // Thứ tự ưu tiên màu nền: Ô đang chọn -> Ô cùng số -> Ô cùng hàng/cột/khối -> Ô thường
                 int bg = selected ? R.color.md_primary_container
                         : sameDigit ? R.color.mode_sudoku_container
                         : peer ? R.color.md_surface_container_highest : R.color.tile_background;
                 cell.setBackground(tileShape(getColor(bg), getColor(R.color.md_primary), selected ? stroke : 0));
 
+                // Thứ tự ưu tiên màu chữ: Sai (đỏ) -> Thắng (xanh lá) -> Số đề cho (màu thường) -> Số mình điền (màu chính)
                 int textColor = wrong[r][c] ? R.color.md_error
                         : solved ? R.color.success
                         : isGiven(r, c) ? R.color.tile_text : R.color.md_primary;

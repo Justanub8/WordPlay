@@ -8,10 +8,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
 
-/**
- * Màn hình chọn chế độ dùng chung cho cả bốn trò: Hằng ngày, Rank, Khó và Tính giờ. Trò nào
- * được chọn thì gửi qua Intent với khóa "game".
- */
+/** Màn hình chọn chế độ (Daily, Rank, Hard, Timed) dùng chung cho cả 4 trò chơi. */
 public class ModeSelectActivity extends AppCompatActivity {
 
     /** Phần khác nhau giữa các trò. */
@@ -60,30 +57,34 @@ public class ModeSelectActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Bật vẽ tràn viền rồi gọi applySystemBars để chừa chỗ cho thanh pin, tai thỏ, thanh điều hướng
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_mode_select);
         Utils.applySystemBars(findViewById(R.id.main));
+
+        // Đọc tên trò được gửi từ MainActivity (ví dụ "sudoku", "boggle") và lấy cấu hình tương ứng trong enum Game
         game = Game.valueOf(getIntent().getStringExtra("game").toUpperCase(java.util.Locale.US));
 
+        // Đổi tiêu đề và gắn 4 thẻ chế độ (Daily, Rank, Hard, Timed) tương ứng với trò vừa chọn
         ((TextView) findViewById(R.id.mode_screen_title)).setText(game.title);
         bind(R.id.mode_daily, "daily", game.daily);
-        bind(R.id.mode_rank, "unlimited", null);
+        bind(R.id.mode_rank, "unlimited", null);    // giữ nguyên câu mô tả mặc định trong XML
         bind(R.id.mode_hard, "hardmode", game.hard);
         bind(R.id.mode_timed, "timed", game.timed);
 
-        // Bảng xếp hạng của trò này
+        // Bấm nút Leaderboard -> mở Bảng xếp hạng và chọn sẵn tab của trò hiện tại
         findViewById(R.id.btn_leaderboard).setOnClickListener(v ->
                 startActivity(new Intent(this, LeaderboardActivity.class).putExtra("game", game.key())));
     }
 
-    /** Mỗi lần quay lại màn hình: cập nhật tổng điểm Rank và chuỗi thắng Daily. */
+    /** Mỗi lần quay lại màn hình: gọi API GET /me để cập nhật tổng điểm Rank và chuỗi thắng Daily lên 2 thẻ. */
     @Override
     protected void onResume() {
         super.onResume();
         ModeStats.show(this, game.key(), R.id.mode_rank, R.id.mode_daily);
     }
 
-    /** Gắn một thẻ với chế độ mode; description = null thì giữ mô tả trong XML. */
+    /** Gắn mô tả và sự kiện bấm cho 1 thẻ chế độ -> mở màn hình chơi kèm extra "gamemode". */
     private void bind(int cardId, String mode, String description) {
         ModeCardView card = findViewById(cardId);
         if (description != null) card.setDescription(description);
