@@ -13,13 +13,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * View vẽ bảng Boggle và cho người chơi kéo tay qua các chữ cái.
- * Xử lý chạm: vị trí ngón tay (x, y) được đổi thành ô bằng col = x / cellSize, row = y /
- * cellSize. Từ phải nằm trên một đường thẳng, nên khi kéo thì vùng chọn là mọi ô từ ô đầu tiên
- * đến ô dưới ngón tay (trái sang phải, trên xuống dưới, chéo "\" xuống phải hoặc chéo "/" lên
- * phải), được tô màu "đang chọn". Khi nhấc tay, từ được gửi cho Listener.
- */
+/** Custom View vẽ bảng Boggle 10x10 bằng Canvas và bắt cử chỉ kéo tay thẳng theo 4 hướng. */
 public class BoggleGridView extends View {
 
     /** Nơi nhận sự kiện từ bảng (màn hình chơi cài đặt interface này). */
@@ -27,10 +21,7 @@ public class BoggleGridView extends View {
         /** Được gọi trong lúc kéo, với các chữ cái đã chọn đến lúc đó. */
         void onSelectionChanged(String word);
 
-        /**
-         * Được gọi khi nhấc tay. path là số thứ tự các ô (row * size + col) theo thứ tự
-         * đã kéo.
-         */
+        /** Gọi khi nhấc tay, truyền về từ vừa ghép và danh sách số thứ tự các ô đã kéo. */
         void onWordSelected(String word, List<Integer> path);
     }
 
@@ -53,10 +44,7 @@ public class BoggleGridView extends View {
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    /**
-     * Tạo view từ file layout: lấy màu theo giao diện và chuẩn bị các bút vẽ (ô, chữ, đường
-     * kéo).
-     */
+    /** Khởi tạo màu sắc và các bút vẽ (ô, chữ, đường nối). */
     public BoggleGridView(Context context, AttributeSet attrs) {
         super(context, attrs);
         normalBackground = context.getColor(R.color.md_surface_container_highest);
@@ -98,10 +86,7 @@ public class BoggleGridView extends View {
         invalidate();
     }
 
-    /**
-     * Khóa hoặc mở khóa bảng. Khi khóa (đang tải hoặc đã hết ván), bảng không nhận chạm và
-     * bỏ vùng đang chọn.
-     */
+    /** Khóa/mở khóa bảng (khi khóa thì bỏ vùng chọn và không nhận chạm). */
     public void setLocked(boolean locked) {
         this.locked = locked;
         if (locked) path.clear();
@@ -171,10 +156,7 @@ public class BoggleGridView extends View {
 
     // ===================== Chạm =====================
 
-    /**
-     * Xử lý chạm: đặt tay xuống thì bắt đầu chọn, kéo thì chọn các ô theo đường thẳng, nhấc
-     * tay thì gửi từ cho Listener, bị hủy thì bỏ vùng chọn.
-     */
+    /** Bắt sự kiện chạm/kéo/nhấc tay trên bảng và gửi từ về Listener. */
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         if (board == null || locked) return false;
@@ -215,11 +197,7 @@ public class BoggleGridView extends View {
         return false;
     }
 
-    /**
-     * Đổi điểm chạm thành số thứ tự ô (row * size + col), hoặc -1 nếu không nằm trên ô nào.
-     * Khi đang kéo chỉ tính phần giữa của ô, để kéo chéo không vô tình chọn các ô bên cạnh
-     * góc.
-     */
+    /** Đổi tọa độ (x, y) sang số ô 0..99 (-1 nếu ngoài bảng hoặc xa tâm ô khi đang kéo). */
     private int cellAt(float x, float y, boolean anywhereInCell) {
         if (x < 0 || y < 0) return -1;
         // Đổi tọa độ pixel (x, y) sang chỉ số cột và hàng
@@ -236,12 +214,7 @@ public class BoggleGridView extends View {
         return cell;
     }
 
-    /**
-     * Chọn mọi ô từ ô đầu tiên đến ô cell nếu chúng nằm trên một đường thẳng theo hướng cho
-     * phép (trái sang phải, trên xuống dưới, chéo "\" xuống phải hoặc chéo "/" lên phải).
-     * Nếu ngón tay lệch khỏi đường thì giữ vùng chọn cũ; kéo ngược về phía ô đầu thì từ ngắn
-     * lại. Trả về true nếu vùng chọn thay đổi.
-     */
+    /** Chọn tất cả các ô thẳng hàng từ ô đầu tiên đến cell theo đúng 4 hướng cho phép. */
     private boolean selectLineTo(int cell) {
         if (path.isEmpty()) {
             path.add(cell);

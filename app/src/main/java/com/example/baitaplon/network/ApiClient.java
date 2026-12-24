@@ -19,7 +19,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public final class ApiClient {
     private ApiClient() {}
 
-    public static final String BASE_URL = "http://10.0.2.2:8000/";
+    public static final String BASE_URL = "http://localhost:8000/";
 
     private static OkHttpClient client;
     private static ApiService service;

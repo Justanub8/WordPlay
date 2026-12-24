@@ -12,17 +12,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
-/**
- * Tạo một bảng chữ Boggle ngẫu nhiên và tìm tất cả các từ có trên bảng.
- * 1. fill(): giấu một số từ thật (5-8 chữ cái) theo đường thẳng, giống trò tìm chữ, rồi điền các
- * ô còn lại bằng chữ ngẫu nhiên (chữ phổ biến xuất hiện nhiều hơn).
- * 2. findAllPlaces(): từ mỗi ô, đọc theo đường thẳng ở 4 hướng cho phép; dừng ngay khi không còn
- * từ nào trong từ điển bắt đầu bằng các chữ đã đọc. removeExtraWords(): đổi chữ ngẫu nhiên cho
- * đến khi trên bảng chỉ còn các từ giấu, mỗi từ đúng một lần (tối đa MAX_WORDS từ).
- * 3. generate(): lặp lại bước 1 và 2 cho đến khi bảng hợp lệ.
- * Cùng một seed luôn cho cùng một bảng (dùng cho ván Hằng ngày và khi xoay màn hình). Ô được
- * đánh số row * size + col.
- */
+/** Sinh bảng chữ Boggle 10x10 (giấu tối đa 10 từ thật, phá hết từ thừa) theo seed cố định. */
 public class BoggleBoard {
 
     // Mỗi chữ xuất hiện nhiều hay ít tùy theo độ phổ biến trong tiếng Anh, để bảng có chữ dễ ghép từ
@@ -59,10 +49,7 @@ public class BoggleBoard {
     private final Set<String> hiddenWords = new TreeSet<>();   // các từ đã giấu trên bảng
     private final Random random;
 
-    /**
-     * Tạo bảng size x size với bộ sinh số ngẫu nhiên theo seed. Lúc đầu bảng chỉ có chữ ngẫu
-     * nhiên; gọi generate() để tạo bảng chơi thật.
-     */
+    /** Tạo bảng size x size theo seed (chỉ có chữ ngẫu nhiên cho đến khi gọi generate()). */
     public BoggleBoard(int size, long seed) {
         this.size = size;
         this.grid = new String[size][size];
@@ -81,10 +68,7 @@ public class BoggleBoard {
         return grid[row][col];
     }
 
-    /**
-     * Bước 1: xóa bảng, giấu tối đa count từ thật theo đường thẳng (các từ được cắt nhau nếu
-     * chữ ở chỗ cắt giống nhau), rồi điền chữ ngẫu nhiên vào các ô còn trống.
-     */
+    /** Bước 1: Xóa bảng, giấu tối đa count từ thật theo đường thẳng rồi rải chữ ngẫu nhiên vào ô trống. */
     private void fill(List<String> wordsToHide, int count) {
         // Xóa trắng toàn bộ bảng và bỏ đánh dấu các ô VIP (hiddenCell) trước khi giấu từ mới
         for (String[] row : grid) Arrays.fill(row, null);
@@ -118,18 +102,12 @@ public class BoggleBoard {
         }
     }
 
-    /**
-     * Lấy một chữ cái ngẫu nhiên từ LETTER_BAG, nên chữ phổ biến (E, A, I...) ra nhiều hơn
-     * chữ hiếm (Q, Z...).
-     */
+    /** Lấy ngẫu nhiên 1 chữ cái từ LETTER_BAG (chữ phổ biến dễ ra hơn chữ hiếm). */
     private String randomLetter() {
         return String.valueOf(LETTER_BAG.charAt(random.nextInt(LETTER_BAG.length())));
     }
 
-    /**
-     * Kiểm tra có viết được word bắt đầu từ ô (row, col) theo hướng dir không: không được ra
-     * ngoài bảng và chỉ được đè lên ô trống hoặc ô có cùng chữ.
-     */
+    /** Kiểm tra có đặt được word từ (row, col) theo hướng dir mà không tràn biên hay đè khác chữ không. */
     private boolean fits(String word, int row, int col, int[] dir) {
         for (int i = 0; i < word.length(); i++) {
             int r = row + i * dir[0];
@@ -140,16 +118,7 @@ public class BoggleBoard {
         return true;
     }
 
-    /**
-     * Bước 2: tìm mọi từ trong từ điển (ít nhất minLength chữ) nằm theo đường thẳng trên
-     * bảng, kèm vị trí của nó: từ -> danh sách các vị trí, mỗi vị trí là danh sách ô tạo nên
-     * từ đó. Từ có từ 2 vị trí trở lên là từ bị trùng.
-     * Mỗi chữ cái chỉ cần tra từ điển một lần: ceiling(letters) là từ đầu tiên >= letters,
-     * nên nếu nó không bắt đầu bằng letters thì không có từ nào bắt đầu như vậy (dừng đọc
-     * hướng này), còn nếu nó bằng letters thì letters là một từ.
-     * Dùng TreeMap (có sắp xếp) để thứ tự kết quả giống nhau trên mọi điện thoại, nhờ đó
-     * bảng Hằng ngày giống nhau cho tất cả mọi người.
-     */
+    /** Bước 2: Quét toàn bảng theo 4 hướng tìm mọi từ hợp lệ và vị trí của chúng (dùng ceiling() cắt nhánh sớm). */
     private Map<String, List<List<Integer>>> findAllPlaces(TreeSet<String> dictionary, int minLength) {
         // Dùng TreeMap (tự sắp xếp A->Z) để thứ tự duyệt giống hệt nhau trên mọi máy (quan trọng cho Daily)
         Map<String, List<List<Integer>>> places = new TreeMap<>();
@@ -185,15 +154,7 @@ public class BoggleBoard {
         return places;
     }
 
-    /**
-     * Phá mọi từ không phải từ giấu, và làm cho mỗi từ giấu chỉ xuất hiện đúng một lần, rồi
-     * trả về tất cả các từ còn lại trên bảng. Trả về null nếu không sửa được (ví dụ một từ
-     * thừa nằm hoàn toàn trên các ô của từ giấu).
-     * Mỗi vòng đọc toàn bộ bảng một lần: với từ thừa thì đổi một chữ (không thuộc từ giấu) ở
-     * mọi vị trí của nó; với từ giấu xuất hiện từ 2 chỗ thì đổi một chữ ở một chỗ thừa. Chữ
-     * mới có thể tạo ra từ mới nên lặp lại cho đến khi không còn từ thừa. Sau
-     * CONSONANT_ONLY_AFTER_ROUND vòng chỉ dùng phụ âm để chắc chắn dừng được.
-     */
+    /** Bước 2b: Phá mọi từ thừa và từ giấu bị lặp (sau vòng 10 chỉ dùng phụ âm); trả null nếu không sửa được. */
     private Set<String> removeExtraWords(TreeSet<String> dictionary, int minLength) {
         // Lặp tối đa 200 vòng để đập bỏ hết từ thừa (vì đổi 1 chữ có thể vô tình đẻ ra từ thừa khác)
         for (int round = 0; round < MAX_FIX_ROUNDS; round++) {
@@ -227,11 +188,7 @@ public class BoggleBoard {
         return null;                                // quá 200 vòng chưa xong -> bỏ bảng này
     }
 
-    /**
-     * Chọn ngẫu nhiên một ô có thể đổi chữ để phá một vị trí của từ giấu bị trùng, hoặc trả
-     * về -1 nếu không có. Ô được lấy từ vị trí đầu tiên có ô không thuộc từ giấu, nên vị trí
-     * chỉ gồm các ô của từ giấu (chính là từ giấu) sẽ được giữ lại.
-     */
+    /** Chọn ngẫu nhiên 1 ô không phải ô VIP để phá bản sao thừa của từ giấu (-1 nếu không có). */
     private int changeableCell(List<List<Integer>> wordPlaces) {
         for (List<Integer> place : wordPlaces) {
             int cell = changeableCellIn(place);
@@ -249,10 +206,7 @@ public class BoggleBoard {
         return changeable.isEmpty() ? -1 : changeable.get(random.nextInt(changeable.size()));
     }
 
-    /**
-     * Đặt vào ô cell một chữ ngẫu nhiên khác với chữ hiện tại; nếu consonantOnly thì chỉ chọn
-     * phụ âm.
-     */
+    /** Đổi chữ ở ô cell sang chữ khác (nếu consonantOnly = true thì chỉ chọn phụ âm). */
     private void changeLetter(int cell, boolean consonantOnly) {
         String old = grid[cell / size][cell % size];
         String letter;
@@ -269,11 +223,7 @@ public class BoggleBoard {
     // Từ không bao giờ được viết ngược (phải sang trái, hoặc dưới lên trên).
     private static final int[][] DIRECTIONS = {{0, 1}, {1, 0}, {1, 1}, {-1, 1}};
 
-    /**
-     * Kiểm tra một bước đi (stepRow, stepCol) có phải là một trong 4 hướng cho phép không:
-     * trái sang phải, trên xuống dưới, chéo xuống phải và chéo lên phải. Từ không bao giờ
-     * được viết ngược.
-     */
+    /** Kiểm tra hướng kéo (stepRow, stepCol) có thuộc 4 hướng cho phép không (cấm kéo ngược). */
     public static boolean isAllowedDirection(int stepRow, int stepCol) {
         for (int[] dir : DIRECTIONS) {
             if (dir[0] == stepRow && dir[1] == stepCol) return true;
@@ -281,12 +231,7 @@ public class BoggleBoard {
         return false;
     }
 
-    /**
-     * Bước 3: tạo bảng nhiều lần cho đến khi có một bảng chỉ chứa các từ giấu (không quá
-     * MAX_WORDS từ) và có ít nhất minWords từ. Nếu sau MAX_BOARDS lần vẫn chưa được thì giấu
-     * ít từ hơn (không giấu từ nào thì luôn sửa được). Trả về tất cả các từ trên bảng, mỗi từ
-     * đúng một lần; bảng không bao giờ có quá MAX_WORDS từ.
-     */
+    /** Bước 3: Lặp bước 1 & 2 cho đến khi tạo được bảng sạch từ thừa có từ minWords đến 10 từ. */
     public Set<String> generate(TreeSet<String> dictionary, int minLength, int minWords) {
         List<String> wordsToHide = getWordsToHide(dictionary, minLength);
         for (int tries = 1; tries <= MAX_BOARDS; tries++) {
@@ -302,12 +247,7 @@ public class BoggleBoard {
         return new TreeSet<>();   // gần như không bao giờ xảy ra
     }
 
-    /**
-     * Trả về danh sách các từ trong từ điển có thể dùng làm từ giấu: dài từ HIDDEN_MIN_LENGTH
-     * đến HIDDEN_MAX_LENGTH chữ và không chứa từ nào khác (dài ít nhất minLength) trong chính
-     * nó, vì từ con nằm trên các ô của từ giấu sẽ không phá được. Chỉ tính một lần cho mỗi
-     * minLength rồi dùng lại.
-     */
+    /** Lọc và cache danh sách từ 5-8 chữ không chứa từ con bên trong để dùng làm từ giấu. */
     private static synchronized List<String> getWordsToHide(TreeSet<String> dictionary, int minLength) {
         if (cachedWordsToHideFrom != dictionary || cachedWordsToHideMinLength != minLength) {
             List<String> words = new ArrayList<>();
@@ -336,10 +276,7 @@ public class BoggleBoard {
         return false;
     }
 
-    /**
-     * Tìm các ô (row * size + col) tạo nên word theo một đường thẳng trên bảng; trả về null
-     * nếu từ không có trên bảng. Dùng để tô màu lại các từ đã tìm được khi mở lại ván.
-     */
+    /** Tìm danh sách ô tạo nên word trên bảng (dùng để tô màu lại khi mở lại ván Daily/xoay máy). */
     public List<Integer> findPath(String word) {
         for (int r = 0; r < size; r++) {
             for (int c = 0; c < size; c++) {
@@ -360,10 +297,7 @@ public class BoggleBoard {
         return null;
     }
 
-    /**
-     * Đọc từ điển (khoảng 125 nghìn từ tiếng Anh, chữ in hoa) từ res/raw/boggle_words.txt,
-     * chỉ đọc lần đầu rồi dùng lại. Lần đầu chạy chậm nên phải gọi trên luồng nền.
-     */
+    /** Đọc từ điển 125k từ từ boggle_words.txt (cache lại để chỉ đọc 1 lần; cần gọi trên luồng nền). */
     public static synchronized TreeSet<String> getDictionary(Context context) {
         if (cachedDictionary != null) return cachedDictionary;
         TreeSet<String> dictionary = new TreeSet<>();

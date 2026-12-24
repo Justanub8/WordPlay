@@ -24,14 +24,7 @@ import java.util.TreeSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Màn hình chơi Boggle: bảng 10 x 10, kéo tay qua các chữ cái để tạo từ.
- * Các chế độ (nhận từ ModeSelectActivity): "daily", "unlimited", "hardmode", "timed".
- * - daily (Hằng ngày): cả ngày mọi người chơi cùng một bảng, các từ đã tìm được được lưu lại
- * - unlimited (Không giới hạn): không tính giờ, tạo bảng mới bất cứ lúc nào
- * - hardmode (Khó): chỉ tính các từ từ 5 chữ cái trở lên
- * - timed (Tính giờ): tìm càng nhiều từ càng tốt trước khi hết giờ
- */
+/** Màn hình chơi Boggle 10x10 (4 chế độ: daily, unlimited/Rank, hardmode, timed). */
 public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.Listener {
 
     private static final int DAILY_WIN_WORDS = 5;      // tìm đủ số từ này là thắng ngày hôm đó
@@ -66,11 +59,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
 
     // ===================== Khởi tạo =====================
 
-    /**
-     * Chạy khi mở màn hình: đọc chế độ chơi, lấy các view, rồi bắt đầu ván: dựng lại ván cũ
-     * nếu màn hình vừa xoay, ván của hôm nay nếu là chế độ Hằng ngày, hoặc một bảng ngẫu
-     * nhiên mới.
-     */
+    /** Khởi tạo màn hình, đọc chế độ chơi và bắt đầu ván (xoay máy / Daily / ván mới). */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -113,10 +102,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         }
     }
 
-    /**
-     * Lưu seed, các từ đã tìm và thời gian còn lại trước khi màn hình bị tạo lại (ví dụ khi
-     * xoay), để dựng lại đúng ván đó.
-     */
+    /** Lưu seed, từ đã tìm và thời gian còn lại trước khi xoay màn hình. */
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -143,14 +129,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
 
     // ===================== Diễn biến ván chơi =====================
 
-    /**
-     * Bắt đầu một ván với seed cho trước: xóa trạng thái cũ, tạo bảng trên luồng nền (vì có
-     * thể chậm), rồi quay về luồng giao diện để hiện bảng và tô lại các từ đã tìm
-     * (oldFound).
-     * Khóa bảng, hiện "Shuffling letters…", đẩy việc đọc 125.000 từ & sinh bảng vào background.execute(...).
-     * Sinh xong quay về UI bằng runOnUiThread(...),
-     * nhớ kiểm tra if (isDestroyed() || newSeed != seed) return; để bỏ bảng cũ nếu người chơi đã thoát hoặc bấm tạo bảng mới.
-     */
+    /** Bắt đầu ván mới: khóa bảng, sinh bảng trên luồng nền rồi quay về UI hiển thị. */
 
     private void startGame(long newSeed, List<String> oldFound, long timeMs) {
         // Bước 1 (Main Thread): xóa dữ liệu ván cũ, khóa bảng và hiện "Shuffling letters…" để không đơ UI
@@ -183,10 +162,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         });
     }
 
-    /**
-     * Hiện bảng vừa tạo, tô lại các từ đã tìm trước đó, bật bộ đếm giờ (chế độ Tính giờ)
-     * hoặc nút "Bảng mới", rồi mở khóa bảng cho người chơi.
-     */
+    /** Hiển thị bảng vừa tạo, khôi phục các từ đã tìm và mở khóa cho người chơi. */
     private void showBoard(BoggleBoard newBoard, Set<String> words) {
         board = newBoard;
         allWords = words;
@@ -229,10 +205,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         currentWordText.setText(word);
     }
 
-    /**
-     * Người chơi nhấc tay: kiểm tra từ (đủ dài chưa, đã tìm chưa, có trên bảng không), cộng
-     * điểm nếu đúng và báo kết quả.
-     */
+    /** Khi nhấc tay: kiểm tra từ vừa kéo, cộng điểm nếu đúng và cập nhật màn hình. */
     @Override
     public void onWordSelected(String word, List<Integer> path) {
         currentWordText.setText("");
@@ -258,10 +231,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         }
     }
 
-    /**
-     * Tô màu các ô của từ và thêm từ vào danh sách đã tìm, cả hai cùng một màu riêng của từ
-     * đó.
-     */
+    /** Tô màu các ô của từ trên bảng và thêm thẻ Chip cùng màu vào danh sách đã tìm. */
     private void addFoundWord(String word, List<Integer> path) {
         int number = found.size();                  // số thứ tự của từ (0, 1, 2...) để tính màu không bị trùng
         found.add(word);
@@ -284,11 +254,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         foundWordsGroup.addView(chip, 0);   // chèn vào vị trí 0 để từ mới nhất luôn đứng đầu
     }
 
-    /**
-     * Kết thúc ván (hết giờ, hoặc đã tìm đủ mọi từ trên bảng): khóa bảng, hiện số từ tìm
-     * được và tổng điểm. Ván Hằng ngày đã tìm đủ từ thì hẹn quay lại ngày mai, các trường hợp
-     * khác hiện nút "Play again".
-     */
+    /** Kết thúc ván (hết giờ hoặc tìm đủ từ): gửi điểm, khóa bảng và hiện kết quả. */
     private void endGame(boolean timeUp) {
         gameOver = true;
         reportScore(score());
@@ -314,10 +280,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
 
     // ===================== Điểm =====================
 
-    /**
-     * Điểm của một từ, từ càng dài càng nhiều điểm: 3-4 chữ = 1, 5 = 2, 6 = 3, 7 = 5, từ 8
-     * chữ trở lên = 11.
-     */
+    /** Điểm của 1 từ theo độ dài: 3-4 chữ = 1, 5 = 2, 6 = 3, 7 = 5, từ 8 chữ = 11. */
     private int points(String word) {
         int length = word.length();
         if (length <= 4) return 1;
@@ -336,11 +299,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
 
     // ===================== Màu của từ =====================
 
-    /**
-     * Màu (hue) của từ thứ number. Mỗi từ tìm được có một màu riêng: mỗi lần xoay 137.5 độ
-     * trên vòng màu (góc vàng), nên các từ tìm liên tiếp có màu khác hẳn nhau. Ô và từ trong
-     * danh sách dùng chung hai màu: nền nhạt và chữ đậm cùng một hue.
-     */
+    /** Tính góc màu riêng cho từng từ bằng góc vàng 137.5° để các từ liên tiếp không trùng màu. */
     private float wordHue(int number) {
         return (number * 137.5f) % 360f;
     }
@@ -370,10 +329,7 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         return AppSettings.boggleSeconds(this) * 1000L;
     }
 
-    /**
-     * Bắt đầu đếm ngược thời gian còn lại: cập nhật dòng trạng thái mỗi lần đếm và kết thúc
-     * ván khi hết giờ.
-     */
+    /** Bắt đầu đếm ngược (Timed Mode), hết giờ thì kết thúc ván. */
     private void startTimer() {
         timer = Utils.startTimer(timeLeftMs, msLeft -> {
             timeLeftMs = msLeft;

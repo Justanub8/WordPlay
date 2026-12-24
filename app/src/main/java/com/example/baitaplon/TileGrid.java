@@ -11,10 +11,7 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.annotation.StyleRes;
 
-/**
- * Lưới ô chữ hàng x cột dùng chung cho Wordle và Sudoku: tạo ô theo một style, chừa khoảng cách
- * (có thể dày hơn giữa các khối) và tự co ô cho vừa vùng chứa. Màu và chữ do màn hình chơi lo.
- */
+/** Lưới ô vuông dùng chung cho Sudoku và Wordle: tạo ô động và tự co giãn vừa 1 màn hình. */
 public class TileGrid extends GridLayout {
 
     private TextView[][] cells = new TextView[0][0];
@@ -27,17 +24,7 @@ public class TileGrid extends GridLayout {
         super(context, attrs);
     }
 
-    /**
-     * Tạo lại lưới.
-     *
-     * @param gap      lề quanh mỗi ô (px)
-     * @param block    cứ block ô thì thành một khối; 0 nếu không chia khối
-     * @param blockGap lề trái / trên của ô mở đầu một khối (px)
-     * @return các ô theo [hàng][cột]
-     * SUDOKU:
-     * Tạo 81 TextView. Ô nào mở đầu khối 3×3 (index > 0 && index % 3 == 0) thì đặt lề trái/trên dày 3dp,
-     * các ô khác 1dp. Vì bọc ngoài là MaterialCardView màu xám đậm, các khe hở này tự tạo thành viền mảnh 1dp và viền khối
-     */
+    /** Tạo lại lưới rows x cols ô với khe gap và khe chia khối blockGap (Sudoku: 81 ô, khe 1dp/3dp). */
     public TextView[][] build(int rows, int cols, @StyleRes int style, int gap, int block, int blockGap) {
         // Lưu lại thông số khoảng cách để lát nữa hàm resize() tính kích thước ô cho chuẩn
         this.gap = gap;
@@ -66,13 +53,7 @@ public class TileGrid extends GridLayout {
         return cells;
     }
 
-    /**
-     * Giữ ô vừa khít vùng chứa bảng, kể cả khi vùng đó đổi kích thước.
-     *
-     * @param area      view bao quanh bảng (đã trừ lề trong space_sm của thẻ)
-     * @param maxCell   cỡ ô lớn nhất (px)
-     * @param textRatio cỡ chữ so với cạnh ô
-     */
+    /** Tự động co giãn các ô cho vừa khít vùng chứa area (kể cả khi xoay màn hình). */
     public void fitInto(View area, int maxCell, float textRatio) {
         this.area = area;
         this.maxCell = maxCell;

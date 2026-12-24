@@ -8,10 +8,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
 
-/**
- * Màn hình chọn chế độ dùng chung cho cả bốn trò: Hằng ngày, Rank, Khó và Tính giờ. Trò nào
- * được chọn thì gửi qua Intent với khóa "game".
- */
+/** Màn hình chọn chế độ (Daily, Rank, Hard, Timed) dùng chung cho cả 4 trò chơi. */
 public class ModeSelectActivity extends AppCompatActivity {
 
     /** Phần khác nhau giữa các trò. */

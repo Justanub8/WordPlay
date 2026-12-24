@@ -20,14 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Màn hình chơi Sudoku 9x9. Bấm một ô để chọn rồi bấm số 1-9 trên bàn phím để điền.
- * Các chế độ (nhận từ ModeSelectActivity): "daily", "unlimited", "hardmode", "timed".
- * - daily: ván của hôm nay (cùng một ván cho mọi người), tiến độ được lưu trong ngày.
- * - unlimited: ván ngẫu nhiên, chơi lại không giới hạn.
- * - hardmode: nhiều ô trống hơn và không có nút Kiểm tra, Gợi ý.
- * - timed: ván ngẫu nhiên, phải giải xong trước khi hết giờ.
- */
+/** Màn hình chơi Sudoku 9x9 (4 chế độ: daily, unlimited/Rank, hardmode, timed). */
 public class SudokuGamePlay extends AppCompatActivity {
     private static final int N = SudokuGenerator.N;
     private static final int BLANKS_NORMAL = 45;
@@ -56,11 +49,7 @@ public class SudokuGamePlay extends AppCompatActivity {
 
     // ===================== Khởi tạo =====================
 
-    /**
-     * Chạy khi mở màn hình: đọc chế độ chơi, dựng bàn phím số và nút bấm, rồi bắt đầu ván:
-     * tiếp tục ván cũ nếu màn hình vừa xoay, ván của hôm nay nếu là chế độ Hằng ngày, hoặc
-     * một ván ngẫu nhiên.
-     */
+    /** Khởi tạo màn hình, dựng bàn phím/lưới và bắt đầu ván (xoay máy / Daily / ván mới). */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -187,10 +176,7 @@ public class SudokuGamePlay extends AppCompatActivity {
 
     // ===================== Bắt đầu ván =====================
 
-    /**
-     * Bắt đầu ván sinh từ seed, điền sẵn các số trong saved (nếu có, '.' là ô trống) và đặt
-     * thời gian còn lại là timeMs. Nếu bảng đã giải xong thì kết thúc ván ngay.
-     */
+    /** Bắt đầu ván mới từ seed, khôi phục số đã điền (nếu có) và vẽ lại lưới. */
     private void startPuzzle(long newSeed, String[] saved, long timeMs) {
         stopTimer();
         seed = newSeed;
@@ -322,10 +308,7 @@ public class SudokuGamePlay extends AppCompatActivity {
         if (isFull() && matchesSolution()) win();   // nếu gợi ý trúng ô cuối cùng thì thắng luôn
     }
 
-    /**
-     * Thắng: dừng đồng hồ và hiện thông báo. Chế độ Hằng ngày hẹn quay lại ngày mai, các chế
-     * độ khác hiện nút ván mới.
-     */
+    /** Thắng: gửi điểm/streak, dừng đồng hồ và hiện thông báo. */
     private void win() {
         solved = true;
         gameOver = true;
