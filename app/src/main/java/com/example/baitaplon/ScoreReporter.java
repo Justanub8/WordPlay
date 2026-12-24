@@ -23,11 +23,14 @@ public final class ScoreReporter {
         if (mode.equals("unlimited") && score > 0) send(context, game, mode, score, null);
     }
 
-    /** Kết quả ván Daily để tính chuỗi thắng: score > 0 là thắng, 0 là thua. */
+    /** Kết quả ván Daily để tính chuỗi thắng: score > 0 là thắng, 0 là thua.
+     * Gửi kèm mã ngày day (Utils.getToday()) để server tính chuỗi thắng Daily.*/
     public static void reportDaily(Context context, String game, long day, int score) {
         send(context, game, "daily", score, day);
     }
-
+    /**Nếu chưa đăng nhập (!SessionManager.isLoggedIn) thì thôi không gửi.
+     * Nếu server trả 401 (token hết hạn) thì tự gọi SessionManager.clear().
+     * Nếu mất mạng (onFailure) thì âm thầm bỏ qua để game không bị crash.*/
     private static void send(final Context context, String game, String mode, int score, Long day) {
         if (!SessionManager.isLoggedIn(context)) return;
         ApiClient.api(context).submitScore(new ScoreRequest(game, mode, score, day))

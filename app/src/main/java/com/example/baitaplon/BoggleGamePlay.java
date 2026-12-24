@@ -34,7 +34,7 @@ import java.util.concurrent.Executors;
  */
 public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.Listener {
 
-    private static final int DAILY_WIN_WORDS = 5;      // tìm đủ ngần này từ là thắng ngày hôm đó
+    private static final int DAILY_WIN_WORDS = 5;      // tìm đủ số từ này là thắng ngày hôm đó
     private static final int MIN_WORDS_ON_BOARD = 5;   // mỗi bảng có từ 5 đến BoggleBoard.MAX_WORDS (10) từ
 
     // Các view
@@ -147,8 +147,13 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
      * Bắt đầu một ván với seed cho trước: xóa trạng thái cũ, tạo bảng trên luồng nền (vì có
      * thể chậm), rồi quay về luồng giao diện để hiện bảng và tô lại các từ đã tìm
      * (oldFound).
+     * Khóa bảng, hiện "Shuffling letters…", đẩy việc đọc 125.000 từ & sinh bảng vào background.execute(...).
+     * Sinh xong quay về UI bằng runOnUiThread(...),
+     * nhớ kiểm tra if (isDestroyed() || newSeed != seed) return; để bỏ bảng cũ nếu người chơi đã thoát hoặc bấm tạo bảng mới.
      */
+
     private void startGame(long newSeed, List<String> oldFound, long timeMs) {
+        // Bước 1 (Main Thread): xóa dữ liệu ván cũ, khóa bảng và hiện "Shuffling letters…" để không đơ UI
         stopTimer();
         seed = newSeed;
         found.clear();
@@ -164,13 +169,15 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         Utils.showMessage(messageText, "Shuffling letters…", R.color.md_on_surface_variant);
         updateStatus();
 
+        // Bước 2 (Luồng nền ExecutorService): đọc từ điển 125k từ và sinh bảng 10x10 sạch từ thừa
         background.execute(() -> {
             TreeSet<String> dictionary = BoggleBoard.getDictionary(getApplicationContext());
             BoggleBoard newBoard = new BoggleBoard(size, newSeed);
             Set<String> words = newBoard.generate(dictionary, minLength, MIN_WORDS_ON_BOARD);
 
+            // Bước 3 (Quay về Main Thread): bỏ qua nếu màn hình đã đóng hoặc người chơi vừa bấm tạo bảng mới hơn
             runOnUiThread(() -> {
-                if (isDestroyed() || newSeed != seed) return;   // màn hình đã đóng, hoặc đã yêu cầu một bảng mới hơn
+                if (isDestroyed() || newSeed != seed) return;
                 showBoard(newBoard, words);
             });
         });
@@ -186,15 +193,16 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         loading = false;
         grid.setBoard(board);
 
+        // Khôi phục lại các từ đã tìm (khi xoay màn hình hoặc mở lại ván Daily) bằng cách tìm lại path trên bảng
         for (String word : wordsToRestore) {
             List<Integer> path = board.findPath(word);
             if (allWords.contains(word) && path != null && !found.contains(word)) addFoundWord(word, path);
         }
 
-        reportDailyWin();   // tiến độ khôi phục đã đủ thắng (ví dụ đăng nhập sau khi chơi)
+        reportDailyWin();   // tiến độ khôi phục đã đủ thắng 5 từ Daily (ví dụ đăng nhập sau khi chơi)
 
         if (!allWords.isEmpty() && found.size() == allWords.size()) {
-            endGame(false);   // ván Hằng ngày đã tìm đủ từ từ trước trong hôm nay
+            endGame(false);   // ván Hằng ngày đã tìm đủ hết từ từ trước trong hôm nay
             return;
         }
         Utils.showMessage(messageText, "Drag across the letters to make words", R.color.md_on_surface_variant);
@@ -204,10 +212,11 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
             btnPlayAgain.setText("New board");
             btnPlayAgain.setVisibility(View.VISIBLE);
         }
-        grid.setLocked(false);
+        grid.setLocked(false);                      // mở khóa bảng cho người chơi kéo tay
         updateStatus();
     }
 
+    //Chỉ cần tìm đủ DAILY_WIN_WORDS = 5 từ là gọi ngay ScoreReporter.reportDaily(...) tính thắng ngày hôm đó!
     private void reportDailyWin() {
         if (mode.equals("daily") && found.size() >= DAILY_WIN_WORDS) {
             ScoreReporter.reportDaily(this, "boggle", seed, score());
@@ -227,8 +236,9 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
     @Override
     public void onWordSelected(String word, List<Integer> path) {
         currentWordText.setText("");
-        if (loading || gameOver || path.size() < 2) return;   // chạm một lần không phải là từ
+        if (loading || gameOver || path.size() < 2) return;   // chạm 1 ô đơn lẻ không tính là kéo từ
 
+        // Kiểm tra lần lượt 4 trường hợp: quá ngắn -> đã tìm rồi -> không có trên bảng -> hợp lệ!
         if (word.length() < minLength) {
             Utils.showMessage(messageText, "Words need at least " + minLength + " letters", R.color.md_error);
         } else if (found.contains(word)) {
@@ -236,14 +246,15 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
         } else if (!allWords.contains(word)) {
             Utils.showMessage(messageText, word + " is not in the word list", R.color.md_error);
         } else {
+            // Từ hợp lệ -> tô màu trên bảng, thêm thẻ Chip bên dưới và cộng điểm
             addFoundWord(word, path);
             Utils.showMessage(messageText, "+" + points(word) + "  " + word, R.color.success);
             if (mode.equals("daily")) {
-                saveDailyFound();
-                reportDailyWin();
+                saveDailyFound();                   // lưu danh sách từ đã tìm hôm nay vào SharedPreferences
+                reportDailyWin();                   // đủ 5 từ thì báo thắng Daily Streak
             }
             updateStatus();
-            if (found.size() == allWords.size()) endGame(false);   // đã tìm đủ mọi từ trên bảng
+            if (found.size() == allWords.size()) endGame(false);   // đã tìm hết mọi từ trên bảng -> THẮNG!
         }
     }
 
@@ -252,23 +263,25 @@ public class BoggleGamePlay extends AppCompatActivity implements BoggleGridView.
      * đó.
      */
     private void addFoundWord(String word, List<Integer> path) {
-        int number = found.size();
+        int number = found.size();                  // số thứ tự của từ (0, 1, 2...) để tính màu không bị trùng
         found.add(word);
 
+        // Lấy cặp màu (nền nhạt + chữ đậm) xoay theo góc vàng 137.5 độ rồi tô lên các ô của từ
         int background = wordBackground(number);
         int text = wordText(number);
         for (int cell : path) grid.setCellColor(cell, background, text);
 
+        // Tạo thẻ Chip cùng màu gắn vào đầu danh sách Words found
         Chip chip = new Chip(this);
         chip.setText(word + "  +" + points(word));
         chip.setTextColor(text);
         chip.setChipBackgroundColor(ColorStateList.valueOf(background));
         chip.setChipStrokeWidth(0);
-        // Chạm vào một từ để tô lại nó trên bảng (từ khác có thể đã tô đè lên các ô của nó)
+        // Chạm vào Chip để tô lại màu từ đó trên bảng (hữu ích khi 2 từ cắt nhau và từ sau tô đè lên)
         chip.setOnClickListener(v -> {
             for (int cell : path) grid.setCellColor(cell, background, text);
         });
-        foundWordsGroup.addView(chip, 0);   // từ mới nhất đứng đầu
+        foundWordsGroup.addView(chip, 0);   // chèn vào vị trí 0 để từ mới nhất luôn đứng đầu
     }
 
     /**

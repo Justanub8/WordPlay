@@ -86,27 +86,31 @@ public class BoggleBoard {
      * chữ ở chỗ cắt giống nhau), rồi điền chữ ngẫu nhiên vào các ô còn trống.
      */
     private void fill(List<String> wordsToHide, int count) {
+        // Xóa trắng toàn bộ bảng và bỏ đánh dấu các ô VIP (hiddenCell) trước khi giấu từ mới
         for (String[] row : grid) Arrays.fill(row, null);
         for (boolean[] row : hiddenCell) Arrays.fill(row, false);
 
         Set<String> hidden = hiddenWords;   // để không giấu một từ hai lần
         hidden.clear();
+        // Thử tối đa 500 lần để đặt đủ count (10) từ thật vào bảng theo 1 trong 4 hướng cho phép
         for (int tries = 0; tries < 500 && hidden.size() < count && !wordsToHide.isEmpty(); tries++) {
             String word = wordsToHide.get(random.nextInt(wordsToHide.size()));
             int[] dir = DIRECTIONS[random.nextInt(DIRECTIONS.length)];
             int row = random.nextInt(size);
             int col = random.nextInt(size);
             if (!hidden.contains(word) && fits(word, row, col, dir)) {
+                // Đặt từng chữ cái của từ lên bảng và đánh dấu ô đó là ô VIP (hiddenCell = true -> cấm sửa)
                 for (int i = 0; i < word.length(); i++) {
                     int r = row + i * dir[0];
                     int c = col + i * dir[1];
                     grid[r][c] = String.valueOf(word.charAt(i));
-                    hiddenCell[r][c] = true;
+                    hiddenCell[r][c] = true; // Đánh dấu mọi ô của 10 từ này (ô VIP cấm sửa)
                 }
                 hidden.add(word);
             }
         }
 
+        // Lấp đầy tất cả các ô còn trống bằng chữ cái ngẫu nhiên bốc từ LETTER_BAG
         for (int r = 0; r < size; r++) {
             for (int c = 0; c < size; c++) {
                 if (grid[r][c] == null) grid[r][c] = randomLetter();
@@ -147,9 +151,12 @@ public class BoggleBoard {
      * bảng Hằng ngày giống nhau cho tất cả mọi người.
      */
     private Map<String, List<List<Integer>>> findAllPlaces(TreeSet<String> dictionary, int minLength) {
+        // Dùng TreeMap (tự sắp xếp A->Z) để thứ tự duyệt giống hệt nhau trên mọi máy (quan trọng cho Daily)
         Map<String, List<List<Integer>>> places = new TreeMap<>();
         StringBuilder letters = new StringBuilder();
         List<Integer> cells = new ArrayList<>();
+
+        // Đứng ở từng ô (r, c), đọc thẳng theo từng hướng trong 4 hướng cho phép
         for (int r = 0; r < size; r++) {
             for (int c = 0; c < size; c++) {
                 for (int[] dir : DIRECTIONS) {
@@ -158,10 +165,15 @@ public class BoggleBoard {
                     for (int row = r, col = c; row >= 0 && col >= 0 && row < size && col < size;
                          row += dir[0], col += dir[1]) {
                         letters.append(grid[row][col]);
-                        cells.add(row * size + col);
+                        cells.add(row * size + col);    // lưu ô dưới dạng 1 số nguyên: row * 10 + col
                         String word = letters.toString();
+
+                        // Mẹo giống tra cuốn từ điển giấy: tìm từ gần nhất đứng sau hoặc bằng 'word'
+                        // Nếu từ đó không bắt đầu bằng 'word' -> chắc chắn không có từ nào có đầu này -> dừng sớm!
                         @SuppressLint({"NewApi", "LocalSuppress"}) String next = dictionary.ceiling(word);
-                        if (next == null || !next.startsWith(word)) break;   // không còn từ nào bắt đầu như vậy, dừng sớm
+                        if (next == null || !next.startsWith(word)) break;
+
+                        // Nếu khớp đúng từ trong từ điển và đủ độ dài tối thiểu -> ghi nhận vị trí của từ này
                         if (next.equals(word) && word.length() >= minLength) {
                             if (!places.containsKey(word)) places.put(word, new ArrayList<>());
                             places.get(word).add(new ArrayList<>(cells));
@@ -183,30 +195,36 @@ public class BoggleBoard {
      * CONSONANT_ONLY_AFTER_ROUND vòng chỉ dùng phụ âm để chắc chắn dừng được.
      */
     private Set<String> removeExtraWords(TreeSet<String> dictionary, int minLength) {
+        // Lặp tối đa 200 vòng để đập bỏ hết từ thừa (vì đổi 1 chữ có thể vô tình đẻ ra từ thừa khác)
         for (int round = 0; round < MAX_FIX_ROUNDS; round++) {
+            // Từ vòng 10 trở đi chỉ thay bằng PHỤ ÂM (bỏ A, E, I, O, U, Y) để không tạo thêm từ tiếng Anh mới
             boolean consonantOnly = round >= CONSONANT_ONLY_AFTER_ROUND;
             Map<String, List<List<Integer>>> places = findAllPlaces(dictionary, minLength);
             boolean changed = false;
+
             for (Map.Entry<String, List<List<Integer>>> entry : places.entrySet()) {
                 List<List<Integer>> wordPlaces = entry.getValue();
                 if (hiddenWords.contains(entry.getKey())) {
-                    if (wordPlaces.size() < 2) continue;   // từ giấu chỉ xuất hiện một lần: giữ
+                    // Nếu là từ giấu và chỉ xuất hiện đúng 1 chỗ -> giữ nguyên!
+                    if (wordPlaces.size() < 2) continue;
+                    // Từ giấu lỡ xuất hiện >= 2 chỗ -> tìm 1 ô không phải ô VIP ở bản sao thừa để đổi chữ
                     int cell = changeableCell(wordPlaces);
-                    if (cell < 0) return null;   // mọi vị trí đều là ô của từ giấu, không sửa được
+                    if (cell < 0) return null;   // mọi vị trí đều là ô VIP -> không sửa được, tạo bảng khác
                     changeLetter(cell, consonantOnly);
                     changed = true;
                 } else {
+                    // Từ thừa vô tình sinh ra -> đập bỏ bằng cách đổi 1 ô không phải ô VIP ở mọi chỗ nó xuất hiện
                     for (List<Integer> place : wordPlaces) {
                         int cell = changeableCellIn(place);
-                        if (cell < 0) return null;   // từ thừa chỉ gồm ô của từ giấu, không phá được
+                        if (cell < 0) return null;   // từ thừa nằm trọn trên ô VIP -> không phá được, tạo bảng khác
                         changeLetter(cell, consonantOnly);
                         changed = true;
                     }
                 }
             }
-            if (!changed) return places.keySet();   // chỉ còn các từ giấu
+            if (!changed) return places.keySet();   // cả bảng không còn từ thừa nào -> xong!
         }
-        return null;
+        return null;                                // quá 200 vòng chưa xong -> bỏ bảng này
     }
 
     /**
